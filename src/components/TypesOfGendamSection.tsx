@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   Brain,
@@ -12,200 +11,354 @@ import {
   Radio,
   ScrollText,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import type { GendamTypeDetail } from "@/lib/gendam-data";
 import { useLanguage } from "./LanguageProvider";
 import { SectionHeading } from "./SectionHeading";
+import styles from "./TypesOfGendamSection.module.css";
 
-function renderTypeIcon(key: GendamTypeDetail["iconKey"]) {
-  switch (key) {
-    case "ritual":
-      return <ScrollText className="w-6 h-6" />;
-    case "psychology":
-      return <Brain className="w-6 h-6" />;
-    case "energy":
-      return <Flame className="w-6 h-6" />;
-    case "attraction":
-      return <Magnet className="w-6 h-6" />;
-    case "distance":
-      return <Radio className="w-6 h-6" />;
-  }
+const ICONS: Record<GendamTypeDetail["iconKey"], LucideIcon> = {
+  ritual: ScrollText,
+  psychology: Brain,
+  energy: Flame,
+  attraction: Magnet,
+  distance: Radio,
+};
+
+const ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
+const EYE = "M10 60Q100 -15 190 60Q100 135 10 60Z";
+const SPIRAL =
+  "M60 60a5 5 0 0 1 10 0a10 10 0 0 1-20 0a15 15 0 0 1 30 0a20 20 0 0 1-40 0a25 25 0 0 1 50 0a30 30 0 0 1-60 0";
+
+/* Gaze: the focused eye */
+function Eye() {
+  return (
+    <g>
+      {ANGLES.map((a) => (
+        <path
+          key={a}
+          className={styles.gold}
+          d="M100 -8v-14"
+          transform={`rotate(${a} 100 60)`}
+        />
+      ))}
+      <path className={styles.paper} d={EYE} />
+      <circle className={styles.solidPlum} cx="100" cy="60" r="30" />
+      <circle className={styles.gold} cx="100" cy="60" r="20" />
+      <circle className={styles.solidGold} cx="109" cy="51" r="6" />
+      <path className={styles.ink} d={EYE} />
+    </g>
+  );
+}
+
+/* Dupa: incense burner with rising smoke */
+function Incense() {
+  return (
+    <g>
+      <path
+        className={styles.smoke}
+        d="M80 100C50 75 110 60 80 30S95 8 88 0M55 108C35 85 70 75 52 48M108 108C130 85 92 70 115 42"
+      />
+      <path
+        className={styles.ink}
+        d="M80 140V100M62 140L55 108M98 140L108 108"
+      />
+      <path
+        className={styles.solidPlum}
+        d="M28 140H132Q126 180 80 182Q34 180 28 140ZM64 181L52 204H108L96 181Z"
+      />
+      <path className={styles.gold} d="M36 150Q80 166 124 150" />
+    </g>
+  );
+}
+
+/* Kembang setaman: offering flowers */
+function Flower() {
+  return (
+    <g>
+      {ANGLES.map((a) => (
+        <path
+          key={a}
+          className={styles.petal}
+          d="M60 60C42 40 46 14 60 4C74 14 78 40 60 60Z"
+          transform={`rotate(${a} 60 60)`}
+        />
+      ))}
+      <circle className={styles.solidGold} cx="60" cy="60" r="13" />
+    </g>
+  );
+}
+
+/* Crescent moon and stars: night rituals */
+function Moon() {
+  return (
+    <g>
+      <path
+        className={styles.solidGold}
+        d="M88 12A52 52 0 1 0 88 108A42 42 0 1 1 88 12Z"
+      />
+      <path
+        className={styles.ink}
+        d="M104 36v16M96 44h16M122 74v12M116 80h12M126 16v10M121 21h10"
+      />
+    </g>
+  );
+}
+
+const Lamp = () => (
+  <g>
+    <path
+      className={styles.flame}
+      d="M60 8C36 44 40 68 60 70C80 68 84 44 60 8Z"
+    />
+    <path
+      className={styles.solidPlum}
+      d="M10 74Q60 64 110 74Q100 104 60 106Q20 104 10 74ZM52 105L40 124H80L68 105Z"
+    />
+    <path className={styles.gold} d="M20 82Q60 96 100 82" />
+  </g>
+);
+
+function TypeMotif({
+  type,
+  className,
+}: {
+  type: GendamTypeDetail["iconKey"];
+  className: string;
+}) {
+  return (
+    <svg className={className} viewBox="0 0 120 120" aria-hidden="true">
+      {type === "ritual" && (
+        <g transform="translate(16 4) scale(0.55)">
+          <Incense />
+        </g>
+      )}
+      {type === "psychology" && <path className={styles.ink} d={SPIRAL} />}
+      {type === "energy" && (
+        <>
+          {[28, 42, 56].map((r) => (
+            <circle key={r} className={styles.dashed} cx="60" cy="60" r={r} />
+          ))}
+          <path
+            className={styles.flame}
+            d="M60 30C42 56 44 82 60 84C76 82 78 56 60 30Z"
+          />
+        </>
+      )}
+      {type === "attraction" && <Flower />}
+      {type === "distance" && (
+        <>
+          <g transform="translate(0 20) scale(0.6)">
+            <Moon />
+          </g>
+          <path
+            className={styles.ink}
+            d="M74 70q14 14 0 28M86 60q24 24 0 48M98 50q34 34 0 68"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function GendamBackdrop() {
+  return (
+    <div className={styles.backdrop} aria-hidden="true">
+      <svg
+        className={`${styles.art} ${styles.eyeLeft}`}
+        viewBox="-10 -30 220 180"
+      >
+        <Eye />
+      </svg>
+      <svg className={`${styles.art} ${styles.moon}`} viewBox="0 0 140 120">
+        <Moon />
+      </svg>
+      <svg
+        className={`${styles.art} ${styles.incenseLeft}`}
+        viewBox="0 0 160 210"
+      >
+        <Incense />
+      </svg>
+      <svg
+        className={`${styles.art} ${styles.incenseRight}`}
+        viewBox="0 0 160 210"
+      >
+        <Incense />
+      </svg>
+      <svg className={`${styles.art} ${styles.spiral}`} viewBox="0 0 120 120">
+        <path className={styles.ink} d={SPIRAL} />
+      </svg>
+      <svg
+        className={`${styles.art} ${styles.eyeRight}`}
+        viewBox="-10 -30 220 180"
+      >
+        <Eye />
+      </svg>
+      <svg
+        className={`${styles.art} ${styles.flowerLeft}`}
+        viewBox="0 0 120 120"
+      >
+        <Flower />
+      </svg>
+      <svg
+        className={`${styles.art} ${styles.flowerRight}`}
+        viewBox="0 0 120 120"
+      >
+        <Flower />
+      </svg>
+      <svg className={`${styles.art} ${styles.lampLeft}`} viewBox="0 0 120 128">
+        <Lamp />
+      </svg>
+      <svg
+        className={`${styles.art} ${styles.lampRight}`}
+        viewBox="0 0 120 128"
+      >
+        <Lamp />
+      </svg>
+    </div>
+  );
 }
 
 export function TypesOfGendamSection() {
   const { t } = useLanguage();
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
-  const selected = selectedSlug
-    ? t.types.items.find((item) => item.slug === selectedSlug) ?? null
-    : null;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const selected = t.types.items.find((item) => item.slug === selectedSlug);
+  const SelectedIcon = selected ? ICONS[selected.iconKey] : null;
+
+  // showModal gives focus trapping and Escape to close
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (selectedSlug && dialog && !dialog.open) dialog.showModal();
+  }, [selectedSlug]);
+
+  const close = () => dialogRef.current?.close();
 
   return (
-    <section id="types" className="py-20 sm:py-24 bg-[var(--background)]">
+    <section id="types" className={styles.section}>
+      <GendamBackdrop />
       <div className="site-container">
         <SectionHeading
           eyebrow={t.types.eyebrow}
           title={t.types.heading}
           description={t.types.lead}
-          className="max-w-3xl mx-auto mb-12"
+          className={styles.heading}
         >
-          <p className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--primary-light)] border border-[var(--border)] text-xs text-[var(--primary)] font-medium">
-            <Info className="w-3.5 h-3.5 text-[var(--secondary)]" />
+          <p className={styles.pill}>
+            <Info aria-hidden="true" />
             {t.types.notePill}
           </p>
         </SectionHeading>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {t.types.items.map((type, idx) => (
-            <motion.article
-              key={type.slug}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.42, delay: idx * 0.05 }}
-              onClick={() => setSelectedSlug(type.slug)}
-              className="group cursor-pointer rounded-[var(--radius-lg)] bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--secondary)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-all duration-300 p-7 flex flex-col justify-between"
-            >
-              <div>
-                <div className="w-13 h-13 rounded-full bg-[var(--primary-light)] border border-[var(--secondary)]/60 text-[var(--primary)] flex items-center justify-center mb-5 group-hover:bg-[var(--primary)] group-hover:text-[var(--secondary)] transition-colors">
-                  {renderTypeIcon(type.iconKey)}
-                </div>
-                <h3 className="font-display text-2xl font-semibold text-[var(--primary)] mb-1.5">
-                  {type.title}
-                </h3>
-                <p className="text-xs uppercase tracking-wider font-semibold text-[var(--secondary)] mb-3">
-                  {type.subtitle}
-                </p>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-6">
-                  {type.shortDescription}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-[var(--border)] flex items-center justify-between">
-                <span className="text-xs text-[var(--text-secondary)]">{t.types.cardTag}</span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedSlug(type.slug);
-                  }}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] cursor-pointer"
+        {/* Lontar: palm-leaf manuscripts threaded on a cord */}
+        <ul className={styles.stack}>
+          {t.types.items.map((type) => {
+            const Icon = ICONS[type.iconKey];
+            return (
+              <li key={type.slug}>
+                <article
+                  className={styles.leaf}
+                  onClick={() => setSelectedSlug(type.slug)}
                 >
-                  {t.types.learnMore}
-                  <ArrowRight className="w-4 h-4 text-[var(--secondary)] transition-transform group-hover:translate-x-1" />
-                </button>
-              </div>
-            </motion.article>
-          ))}
-        </div>
+                  <TypeMotif type={type.iconKey} className={styles.motif} />
+                  <span className={styles.seal}>
+                    <Icon aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className={styles.title}>{type.title}</h3>
+                    <p className={styles.subtitle}>{type.subtitle}</p>
+                  </div>
+                  <p className={styles.text}>{type.shortDescription}</p>
+                  <div className={styles.action}>
+                    <span className={styles.tag}>{t.types.cardTag}</span>
+                    {/* The click bubbles up to the leaf, which opens it */}
+                    <button type="button" className={styles.more}>
+                      {t.types.learnMore}
+                      <ArrowRight aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
 
-        <div className="mt-10 text-center">
-          <Link
-            href="/types"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--surface)] border border-[var(--primary)]/25 text-[var(--primary)] text-sm font-semibold hover:border-[var(--secondary)] transition-colors shadow-[var(--shadow-sm)]"
-          >
+        <div className={styles.footer}>
+          <Link href="/types" className={styles.outline}>
             {t.types.compareAll}
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight aria-hidden="true" />
           </Link>
         </div>
       </div>
 
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedSlug(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="gendam-type-modal-title"
-            className="fixed inset-0 z-50 bg-[var(--primary-dark)]/72 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 14 }}
-              transition={{ duration: 0.24 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-[var(--radius-lg)] bg-[var(--surface)] border border-[var(--secondary)]/60 shadow-[var(--shadow-lg)]"
-            >
-              <div className="bg-[var(--primary-dark)] text-white p-6 sm:p-8 flex items-start justify-between gap-4 sticky top-0 z-10 border-b border-[var(--secondary)]/45">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-[var(--primary)] border border-[var(--secondary)]/70 text-[var(--secondary)] flex items-center justify-center shrink-0">
-                    {renderTypeIcon(selected.iconKey)}
-                  </div>
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.16em] text-[var(--secondary)] mb-1">
-                      {t.types.modalBadge}
-                    </p>
-                    <h3 id="gendam-type-modal-title" className="font-display text-2xl sm:text-3xl font-semibold">
-                      {selected.title}
-                    </h3>
-                  </div>
-                </div>
+      <dialog
+        ref={dialogRef}
+        className={styles.dialog}
+        aria-labelledby="gendam-type-modal-title"
+        onClose={() => setSelectedSlug(null)}
+        onClick={(e) => e.target === e.currentTarget && close()}
+      >
+        {selected && SelectedIcon && (
+          <div className={styles.book}>
+            <header className={styles.cover}>
+              <span className={styles.seal}>
+                <SelectedIcon aria-hidden="true" />
+              </span>
+              <div>
+                <p className={styles.badge}>{t.types.modalBadge}</p>
+                <h3 id="gendam-type-modal-title" className={styles.coverTitle}>
+                  {selected.title}
+                </h3>
+              </div>
+              <TypeMotif
+                type={selected.iconKey}
+                className={styles.coverMotif}
+              />
+              <button
+                type="button"
+                className={styles.close}
+                onClick={close}
+                aria-label={t.types.closeAria}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </header>
+
+            <div className={styles.body}>
+              <p className={styles.text}>{selected.overview}</p>
+              <div className={styles.traditional}>
+                <h4>{t.types.modalTraditionalHeading}</h4>
+                <ul>
+                  {selected.traditionalFeatures.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className={styles.lens}>
+                <h4>{t.types.modalPsychologyHeading}</h4>
+                <p>{selected.psychologicalLens}</p>
+              </div>
+              <p className={styles.caution}>
+                <strong>{t.types.modalNoteLabel}</strong> {selected.cautionNote}
+              </p>
+              <div className={styles.buttons}>
+                <Link href={`/types/${selected.slug}`} className={styles.solid}>
+                  {t.types.modalReadFull}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
                 <button
                   type="button"
-                  onClick={() => setSelectedSlug(null)}
-                  aria-label={t.types.closeAria}
-                  className="w-9 h-9 rounded-full border border-white/25 text-white/85 hover:bg-[var(--primary)] flex items-center justify-center cursor-pointer shrink-0"
+                  className={styles.outline}
+                  onClick={close}
                 >
-                  <X className="w-5 h-5" />
+                  {t.types.modalClose}
                 </button>
               </div>
-
-              <div className="p-6 sm:p-8 space-y-5">
-                <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-                  {selected.overview}
-                </p>
-
-                <div className="rounded-[var(--radius-md)] bg-[var(--primary-light)]/60 border border-[var(--border)] p-5">
-                  <h4 className="font-display text-base font-semibold text-[var(--primary)] mb-2.5">
-                    {t.types.modalTraditionalHeading}
-                  </h4>
-                  <ul className="space-y-1.5 text-sm text-[var(--text-primary)]/85">
-                    {selected.traditionalFeatures.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--secondary)] mt-2 shrink-0" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-[var(--radius-md)] bg-[var(--secondary-light)]/55 border border-[var(--secondary)]/45 p-5">
-                  <h4 className="font-display text-base font-semibold text-[var(--primary)] mb-1.5">
-                    {t.types.modalPsychologyHeading}
-                  </h4>
-                  <p className="text-sm text-[var(--text-primary)]/85 leading-relaxed">
-                    {selected.psychologicalLens}
-                  </p>
-                </div>
-
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed bg-[var(--background)] border border-[var(--border)] rounded-[var(--radius-sm)] p-3.5">
-                  <strong>{t.types.modalNoteLabel}</strong> {selected.cautionNote}
-                </p>
-
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Link
-                    href={`/types/${selected.slug}`}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--primary)] text-white text-sm font-semibold hover:bg-[var(--primary-dark)] transition-colors"
-                  >
-                    {t.types.modalReadFull}
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSlug(null)}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--border)] text-[var(--primary)] text-sm font-semibold hover:border-[var(--secondary)] transition-colors cursor-pointer"
-                  >
-                    {t.types.modalClose}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
+      </dialog>
     </section>
   );
 }

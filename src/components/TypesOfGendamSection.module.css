@@ -1,0 +1,603 @@
+.section {
+  padding: 96px 0;
+  scroll-margin-top: 76px;
+  font-family: var(--font-sans);
+  /* anyaman: woven mat */
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 22px,
+      color-mix(in srgb, var(--secondary) 12%, transparent) 22px 24px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 22px,
+      color-mix(in srgb, var(--primary) 4%, transparent) 22px 24px
+    ),
+    var(--background);
+}
+.section:lang(hi),
+.title:lang(hi),
+.coverTitle:lang(hi) {
+  font-family: var(--font-devanagari);
+}
+
+.heading {
+  max-width: 48rem;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 6px 16px;
+  border: 1px solid var(--secondary);
+  border-radius: var(--radius-lg);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.8rem;
+}
+.pill svg,
+.more svg,
+.outline svg,
+.solid svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.stack {
+  display: grid;
+  gap: 18px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.stack li {
+  position: relative;
+}
+/* cord running down to the next leaf */
+.stack li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 3px;
+  height: 18px;
+  background: var(--primary);
+}
+
+.leaf {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 30px 48px;
+  border: 1px solid var(--secondary);
+  border-radius: 60px / 50%;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 13px,
+      color-mix(in srgb, var(--secondary) 18%, transparent) 13px 14px
+    ),
+    linear-gradient(var(--surface), var(--secondary-light));
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+/* cord holes */
+.leaf::before,
+.leaf::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--secondary);
+  border-radius: 50%;
+  background: var(--primary-dark);
+}
+.leaf::before {
+  top: 4px;
+}
+.leaf::after {
+  bottom: 4px;
+}
+.leaf:hover,
+.leaf:focus-within {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  margin: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--secondary);
+  outline: 1px solid var(--secondary);
+  outline-offset: 5px;
+  transition: outline-offset 0.25s;
+}
+.seal svg {
+  width: 26px;
+  height: 26px;
+}
+.leaf:hover .seal {
+  outline-offset: 9px;
+}
+
+.title,
+.coverTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.title {
+  color: var(--primary);
+  font-size: 1.4rem;
+}
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--primary-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.tag {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.footer {
+  margin-top: 40px;
+  text-align: center;
+}
+.outline,
+.solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-lg);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.outline {
+  background: var(--surface);
+  color: var(--primary);
+}
+.solid {
+  background: var(--primary);
+  color: var(--surface);
+}
+.outline:hover {
+  background: var(--primary-light);
+}
+.solid:hover {
+  background: var(--primary-dark);
+}
+.more:focus-visible,
+.outline:focus-visible,
+.solid:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Modal: an opened manuscript between two wooden covers */
+.dialog {
+  width: min(680px, calc(100% - 32px));
+  max-height: 88dvh;
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-block: 12px solid var(--primary-dark);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--primary-dark) 72%, transparent);
+  backdrop-filter: blur(4px);
+}
+.dialog[open] {
+  animation: open 0.25s ease-out;
+}
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.cover {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 28px;
+  border-bottom: 3px double var(--secondary);
+  background: var(--primary-dark);
+  color: var(--surface);
+}
+.badge {
+  margin: 0 0 4px;
+  color: var(--secondary);
+  font-size: 0.8rem;
+}
+.coverTitle {
+  font-size: clamp(1.35rem, 4vw, 1.9rem);
+}
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 1px solid var(--secondary);
+  border-radius: 50%;
+  background: none;
+  color: var(--surface);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--primary);
+}
+
+.body {
+  display: grid;
+  gap: 20px;
+  padding: 28px;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.body h4 {
+  margin: 0 0 8px;
+  color: var(--primary);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+}
+.body p {
+  margin: 0;
+}
+.traditional,
+.lens {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.traditional {
+  background: var(--primary-light);
+}
+.traditional ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.traditional li::marker {
+  color: var(--secondary);
+}
+.lens {
+  background: var(--secondary-light);
+}
+.caution {
+  padding: 14px;
+  border: 1px dashed var(--secondary);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  color: var(--text-secondary);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scaleY(0.9);
+  }
+}
+
+@media (max-width: 1000px) {
+  .leaf {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 16px 20px;
+    padding: 32px;
+    border-radius: var(--radius-lg);
+  }
+  .leaf > .text,
+  .action {
+    grid-column: 1 / -1;
+  }
+  .action {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .section {
+    padding: 64px 0;
+  }
+  .leaf {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 32px 20px;
+    text-align: center;
+  }
+  .action {
+    width: 100%;
+    flex-direction: column;
+  }
+  .cover {
+    gap: 12px;
+    padding: 16px;
+  }
+  .cover .seal {
+    display: none;
+  }
+  .body {
+    padding: 16px;
+  }
+  .buttons > * {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf,
+  .seal {
+    transition: none;
+  }
+  .dialog[open] {
+    animation: none;
+  }
+}
+
+/* Gendam artwork */
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.art {
+  position: absolute;
+  width: 150px;
+  height: auto;
+  opacity: 0.6;
+}
+.eyeLeft {
+  top: 40px;
+  left: 4%;
+  width: 190px;
+}
+.moon {
+  top: 56px;
+  right: 6%;
+}
+.incenseLeft {
+  top: 34%;
+  left: 2%;
+}
+.spiral {
+  top: 36%;
+  right: 3%;
+}
+.eyeRight {
+  top: 64%;
+  right: 2%;
+  width: 180px;
+}
+.flowerLeft {
+  top: 66%;
+  left: 4%;
+  width: 100px;
+}
+.incenseRight {
+  bottom: 20px;
+  right: 10%;
+  width: 120px;
+}
+.flowerRight {
+  top: 22%;
+  right: 12%;
+  width: 70px;
+}
+.lampLeft {
+  bottom: 20px;
+  left: 10%;
+  width: 100px;
+}
+.lampRight {
+  top: 22%;
+  left: 12%;
+  width: 70px;
+}
+
+.ink,
+.gold,
+.smoke,
+.dashed {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.ink,
+.smoke {
+  stroke: var(--primary);
+}
+.gold,
+.dashed {
+  stroke: var(--secondary);
+}
+.dashed {
+  stroke-dasharray: 3 8;
+}
+.solidPlum {
+  fill: var(--primary);
+}
+.solidGold,
+.flame {
+  fill: var(--secondary);
+}
+.paper {
+  fill: var(--surface);
+}
+.petal {
+  fill: var(--primary-light);
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.leaf {
+  isolation: isolate;
+}
+.motif {
+  position: absolute;
+  z-index: -1;
+  right: 18%;
+  top: 50%;
+  width: 110px;
+  height: 110px;
+  translate: 0 -50%;
+  opacity: 0.16;
+  pointer-events: none;
+}
+.coverMotif {
+  width: 72px;
+  height: 72px;
+  margin-left: auto;
+  flex: none;
+  background: var(--surface);
+  border-radius: 50%;
+}
+.coverMotif + .close {
+  margin-left: 0;
+}
+
+.spiral {
+  animation: turn 40s linear infinite;
+}
+.smoke {
+  stroke-dasharray: 14 8;
+  animation: drift 3s linear infinite;
+}
+.flame {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: flicker 1.8s ease-in-out infinite alternate;
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes drift {
+  to {
+    stroke-dashoffset: 44;
+  }
+}
+@keyframes flicker {
+  to {
+    transform: scale(0.92, 1.08);
+  }
+}
+
+/* Side art needs wide margins; smaller screens keep a few accents */
+@media (max-width: 1400px) {
+  .incenseLeft,
+  .incenseRight,
+  .spiral,
+  .eyeRight,
+  .flowerLeft,
+  .flowerRight,
+  .lampRight {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  .motif {
+    right: 12px;
+    top: 56px;
+    width: 80px;
+    height: 80px;
+  }
+  .eyeLeft {
+    top: 12px;
+    left: 8px;
+    width: 80px;
+  }
+  .moon {
+    top: 12px;
+    right: 8px;
+    width: 60px;
+  }
+  .lampLeft {
+    width: 56px;
+    left: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .coverMotif {
+    display: none;
+  }
+  .coverMotif + .close {
+    margin-left: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spiral,
+  .smoke,
+  .flame {
+    animation: none;
+  }
+}
