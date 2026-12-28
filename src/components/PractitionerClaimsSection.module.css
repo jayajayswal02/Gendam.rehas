@@ -22,8 +22,7 @@
   stroke-width: 2.4;
 }
 .section button,
-.section summary,
-.scroll {
+.section summary {
   cursor: pointer;
 }
 .section :is(button, summary, a):focus-visible {
@@ -31,86 +30,16 @@
   outline-offset: 3px;
 }
 
-/* Hero */
-.hero {
-  position: relative;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 0 1rem;
-  text-align: center;
-  overflow: hidden;
-}
-.heading {
-  position: relative;
-  max-width: 52rem;
-}
-.heading > *,
-.heading :is(h2, p) {
-  margin-block: 0;
-  padding-block: 0;
-}
-.heading :is(h2, p) + :is(h2, p),
-.heading h2 {
-  margin-top: 0.75rem;
-}
-.section .gaze {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: min(94vw, 94vh);
-  height: min(94vw, 94vh);
-  opacity: 0.22;
-}
-.spin {
-  transform-origin: 200px 200px;
-  animation: spin 90s linear infinite;
-}
-.pulse {
-  transform-origin: center;
-  animation: breathe 7s ease-in-out infinite;
-}
-.pulse:nth-of-type(2) {
-  animation-delay: -2s;
-}
-.pulse:nth-of-type(3) {
-  animation-delay: -4s;
-}
-.wing {
-  position: absolute;
-  bottom: 1rem;
-  width: clamp(5rem, 22vw, 23rem);
-  height: auto;
-  opacity: 0.3;
-  transform-origin: 50% 100%;
-  animation: sway 9s ease-in-out infinite alternate;
-}
-.wingStart {
-  left: 2vw;
-}
-.wingEnd {
-  right: 2vw;
-  animation-delay: -5s;
-}
-.scroll {
-  position: absolute;
-  bottom: 1.25rem;
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border: 1px solid var(--secondary);
-  border-radius: 50%;
-  background: var(--surface);
-  animation: bob 3s ease-in-out infinite;
-}
-
 /* Content */
 .content {
   display: grid;
   gap: clamp(1.5rem, 3vw, 2.5rem);
-  padding-block: 2rem 0;
+  padding-block: clamp(4.5rem, 8vw, 6.5rem) 0;
   scroll-margin-top: 5rem;
+}
+.heading {
+  max-width: 52rem;
+  margin-inline: auto;
 }
 .intro,
 .layout {
@@ -241,7 +170,7 @@
 
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.875rem;
   align-content: start;
   list-style: none;
@@ -489,28 +418,12 @@
   }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes breathe {
-  50% {
-    transform: scale(1.07);
-    opacity: 0.45;
-  }
-}
 @keyframes sway {
   from {
     transform: rotate(-2.5deg);
   }
   to {
     transform: rotate(2.5deg);
-  }
-}
-@keyframes bob {
-  50% {
-    transform: translateY(-6px);
   }
 }
 @keyframes float {

@@ -134,26 +134,6 @@ function Gunungan({ className }: { className: string }) {
   );
 }
 
-/* Gaze mandala: the focused attention that Gendam lore describes */
-function Gaze() {
-  return (
-    <svg className={styles.gaze} viewBox="0 0 400 400" {...ART}>
-      <g className={styles.spin}>
-        {Array.from({ length: 16 }, (_, i) => (
-          <path
-            key={i}
-            d="M200 8c22 26 22 50 0 72-22-22-22-46 0-72Z"
-            transform={`rotate(${i * 22.5} 200 200)`}
-          />
-        ))}
-      </g>
-      {[118, 96, 74].map((r) => (
-        <circle key={r} className={styles.pulse} cx="200" cy="200" r={r} />
-      ))}
-    </svg>
-  );
-}
-
 /* Keris, the Javanese wavy dagger */
 function Keris({ className }: { className: string }) {
   return (
@@ -341,30 +321,17 @@ export function PractitionerClaimsSection() {
         }}
       />
 
-      <header className={styles.hero}>
-        <Gaze />
-        <Gunungan className={`${styles.wing} ${styles.wingStart}`} />
-        <Gunungan className={`${styles.wing} ${styles.wingEnd}`} />
-        <div className={styles.heading}>
+      <div className={styles.body}>
+        <Backdrop />
+        <div id="pc-explore" className={`site-container ${styles.content}`}>
           <SectionHeading
             align="center"
             eyebrow={t.claims.eyebrow}
             title={t.claims.heading}
             description={t.claims.lead}
+            className={styles.heading}
           />
-        </div>
-        <a
-          className={styles.scroll}
-          href="#pc-explore"
-          aria-label={copy.listName}
-        >
-          <ChevronDown aria-hidden="true" />
-        </a>
-      </header>
 
-      <div className={styles.body}>
-        <Backdrop />
-        <div id="pc-explore" className={`site-container ${styles.content}`}>
           <div className={styles.intro}>
             <div className={styles.answer}>
               <h3>{copy.answerTitle}</h3>
