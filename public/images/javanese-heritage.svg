@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="hBg" x1="0" y1="0" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#390044"/>
+      <stop offset="55%" stop-color="#560067"/>
+      <stop offset="100%" stop-color="#390044"/>
+    </linearGradient>
+    <radialGradient id="hGlow" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#F7EBD4" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#D8B878" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#D8B878" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hGold" x1="200" y1="80" x2="600" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7EBD4"/>
+      <stop offset="50%" stop-color="#D8B878"/>
+      <stop offset="100%" stop-color="#B08E4D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" rx="22" fill="url(#hBg)"/>
+  <rect width="800" height="520" rx="22" fill="url(#hGlow)"/>
+  <rect x="18" y="18" width="764" height="484" rx="14" stroke="#D8B878" stroke-width="1" opacity="0.4"/>
+
+  <!-- Subtle Javanese Gunungan / heritage silhouette -->
+  <path d="M400 72 C466 154, 540 246, 560 368 L240 368 C260 246, 334 154, 400 72 Z" fill="#390044" fill-opacity="0.72" stroke="url(#hGold)" stroke-width="1.8"/>
+  <path d="M400 108 C450 174, 506 250, 522 350 L278 350 C294 250, 350 174, 400 108 Z" stroke="#D8B878" stroke-width="0.9" stroke-dasharray="4 5" opacity="0.6"/>
+
+  <!-- Traditional layered terraced base -->
+  <rect x="200" y="368" width="400" height="16" rx="4" fill="url(#hGold)" opacity="0.85"/>
+  <rect x="164" y="392" width="472" height="12" rx="4" stroke="#D8B878" stroke-width="1.2" opacity="0.65"/>
+  <path d="M120 426 Q260 404 400 426 T680 426" stroke="#D8B878" stroke-width="1" opacity="0.4"/>
+  <path d="M150 448 Q275 430 400 448 T650 448" stroke="#F7EBD4" stroke-width="0.8" opacity="0.28"/>
+
+  <!-- Focused ripples & meditative flame inside -->
+  <circle cx="400" cy="248" r="76" stroke="#D8B878" stroke-width="1" opacity="0.42"/>
+  <circle cx="400" cy="248" r="52" stroke="#F7EBD4" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.5"/>
+  <path d="M400 184 C422 214, 434 238, 434 258 C434 282, 419 298, 400 298 C381 298, 366 282, 366 258 C366 238, 378 214, 400 184 Z" fill="url(#hGold)" opacity="0.9"/>
+  <path d="M400 218 C410 234, 416 248, 416 259 C416 271, 409 280, 400 280 C391 280, 384 271, 384 259 C384 248, 390 234, 400 218 Z" fill="#390044"/>
+  <circle cx="400" cy="256" r="6" fill="#F7EBD4"/>
+
+  <!-- Minimal botanical batik leaves flanking -->
+  <g stroke="#D8B878" stroke-width="1.2" opacity="0.52">
+    <path d="M168 320 C196 286, 224 274, 248 282 C226 308, 200 326, 168 320 Z"/>
+    <path d="M142 356 C174 334, 208 328, 234 340 C206 362, 174 368, 142 356 Z"/>
+    <path d="M632 320 C604 286, 576 274, 552 282 C574 308, 600 326, 632 320 Z"/>
+    <path d="M658 356 C626 334, 592 328, 566 340 C594 362, 626 368, 658 356 Z"/>
+  </g>
+</svg>

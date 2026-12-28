@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="none">
+  <defs>
+    <radialGradient id="gBg" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#560067" stop-opacity="0.95"/>
+      <stop offset="65%" stop-color="#390044" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#290032" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="gGlow" cx="50%" cy="50%" r="36%">
+      <stop offset="0%" stop-color="#F7EBD4" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#D8B878" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#D8B878" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gGold" x1="120" y1="120" x2="520" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7EBD4"/>
+      <stop offset="50%" stop-color="#D8B878"/>
+      <stop offset="100%" stop-color="#A8894B"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="640" fill="url(#gBg)"/>
+  <circle cx="320" cy="320" r="290" fill="url(#gGlow)"/>
+
+  <!-- Concentric ripples of attention -->
+  <circle cx="320" cy="320" r="276" stroke="url(#gGold)" stroke-width="1" opacity="0.32"/>
+  <circle cx="320" cy="320" r="250" stroke="url(#gGold)" stroke-width="1" stroke-dasharray="4 6" opacity="0.45"/>
+  <circle cx="320" cy="320" r="214" stroke="url(#gGold)" stroke-width="1.3" opacity="0.55"/>
+  <circle cx="320" cy="320" r="172" stroke="url(#gGold)" stroke-width="0.9" opacity="0.45"/>
+  <circle cx="320" cy="320" r="126" stroke="url(#gGold)" stroke-width="1.2" opacity="0.65"/>
+
+  <!-- 8-petal Javanese Kawung / lotus motif -->
+  <g stroke="url(#gGold)" stroke-width="1.2" opacity="0.58">
+    <ellipse cx="320" cy="176" rx="34" ry="74"/>
+    <ellipse cx="320" cy="464" rx="34" ry="74"/>
+    <ellipse cx="176" cy="320" rx="74" ry="34"/>
+    <ellipse cx="464" cy="320" rx="74" ry="34"/>
+    <g transform="rotate(45 320 320)">
+      <ellipse cx="320" cy="176" rx="30" ry="68"/>
+      <ellipse cx="320" cy="464" rx="30" ry="68"/>
+      <ellipse cx="176" cy="320" rx="68" ry="30"/>
+      <ellipse cx="464" cy="320" rx="68" ry="30"/>
+    </g>
+  </g>
+
+  <!-- Subtle diagonal diamond frame inspired by batik geometry -->
+  <rect x="200" y="200" width="240" height="240" rx="18" transform="rotate(45 320 320)" stroke="url(#gGold)" stroke-width="1.1" opacity="0.42"/>
+  <rect x="220" y="220" width="200" height="200" rx="14" stroke="url(#gGold)" stroke-width="0.9" opacity="0.32"/>
+
+  <!-- Central Eye of Focused Awareness -->
+  <path d="M196 320 C236 254, 404 254, 444 320 C404 386, 236 386, 196 320 Z" fill="#390044" fill-opacity="0.88" stroke="url(#gGold)" stroke-width="2.2"/>
+  <path d="M222 320 C254 272, 386 272, 418 320 C386 368, 254 368, 222 320 Z" stroke="url(#gGold)" stroke-width="1" opacity="0.5"/>
+  <circle cx="320" cy="320" r="44" fill="#560067" stroke="url(#gGold)" stroke-width="2"/>
+  <circle cx="320" cy="320" r="26" stroke="#F7EBD4" stroke-width="1" stroke-dasharray="2 3" opacity="0.65"/>
+  <circle cx="320" cy="320" r="14" fill="url(#gGold)"/>
+  <circle cx="325" cy="314" r="4" fill="#FFFFFF" opacity="0.9"/>
+
+  <!-- Fine corner accents -->
+  <g fill="#D8B878" opacity="0.65">
+    <circle cx="320" cy="44" r="3.5"/>
+    <circle cx="320" cy="596" r="3.5"/>
+    <circle cx="44" cy="320" r="3.5"/>
+    <circle cx="596" cy="320" r="3.5"/>
+  </g>
+</svg>

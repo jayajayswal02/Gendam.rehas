@@ -1,0 +1,346 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #560067;
+  --primary-dark: #390044;
+  --primary-light: #F2E8F5;
+
+  --secondary: #D8B878;
+  --secondary-light: #F7EBD4;
+
+  --background: #F7F1E8;
+  --surface: #FFFFFF;
+
+  --text-primary: #292329;
+  --text-secondary: #777078;
+
+  --border: #E9E2E9;
+
+  --success: #218838;
+  --warning: #E6A23C;
+  --danger: #DC3545;
+  --info: #2878C7;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(86, 0, 103, 0.06);
+  --shadow-lg: 0 16px 40px rgba(86, 0, 103, 0.1);
+
+  --container-width: 1600px;
+
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-devanagari: var(--font-noto-devanagari), "Noto Sans Devanagari", system-ui, sans-serif;
+
+  /* Admin Panel Identity Tokens */
+  --admin-primary: #3B075B;
+  --admin-secondary: #64108A;
+  --admin-accent: #D9AD55;
+  --admin-bg: #F8F5FC;
+  --admin-text: #21152B;
+  --admin-muted: #6C5F78;
+  --admin-border: #E5DDEE;
+  --admin-surface: #FFFFFF;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-light: var(--primary-light);
+  --color-secondary: var(--secondary);
+  --color-secondary-light: var(--secondary-light);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+/* Hide visible scrollbars across all scrollable elements while keeping scrolling functional */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+  width: 0;
+  height: 0;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-serif);
+}
+
+html[lang="hi"] body,
+html[lang="hi"] button,
+html[lang="hi"] input,
+html[lang="hi"] select,
+html[lang="hi"] textarea {
+  font-family: var(--font-devanagari);
+  line-height: 1.72;
+}
+
+html[lang="hi"] h1,
+html[lang="hi"] h2,
+html[lang="hi"] h3,
+html[lang="hi"] h4,
+html[lang="hi"] .font-display {
+  font-family: var(--font-devanagari);
+  letter-spacing: 0;
+  line-height: 1.32;
+}
+
+.site-container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .site-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-container {
+    padding-left: 3.5rem;
+    padding-right: 3.5rem;
+  }
+}
+
+/* Subtle traditional manuscript grid/ornament styling */
+.ornate-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.ornate-divider::before,
+.ornate-divider::after {
+  content: "";
+  height: 1px;
+  width: 56px;
+  background: linear-gradient(90deg, transparent, var(--secondary), transparent);
+}
+
+.gold-border-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.gold-border-card:hover {
+  border-color: var(--secondary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Subtle celestial hero pattern */
+.celestial-stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, rgba(216, 184, 120, 0.55), transparent),
+    radial-gradient(1px 1px at 90px 40px, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 160px 120px, rgba(216, 184, 120, 0.45), transparent),
+    radial-gradient(1px 1px at 240px 80px, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(2px 2px at 310px 180px, rgba(216, 184, 120, 0.5), transparent),
+    radial-gradient(1px 1px at 50px 210px, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1.5px 1.5px at 190px 240px, rgba(247, 235, 212, 0.45), transparent);
+  background-size: 360px 280px;
+}
+
+/* Soft manuscript border frame */
+.manuscript-frame {
+  position: relative;
+}
+.manuscript-frame::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(216, 184, 120, 0.35);
+  border-radius: calc(var(--radius-lg) - 6px);
+  pointer-events: none;
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+/* Smooth print styles */
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* TipTap Document-Style Blog Editor */
+.tiptap-editor .ProseMirror {
+  outline: none;
+  min-height: 100%;
+  color: #1f2328;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9ca3af;
+  pointer-events: none;
+  height: 0;
+}
+
+.tiptap-editor .ProseMirror h1 {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.95rem;
+  font-weight: 700;
+  color: #1f2328;
+  margin: 1.4rem 0 0.7rem;
+  line-height: 1.25;
+}
+
+.tiptap-editor .ProseMirror h2 {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #1f2328;
+  margin: 1.25rem 0 0.6rem;
+  line-height: 1.3;
+}
+
+.tiptap-editor .ProseMirror h3 {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: #1f2328;
+  margin: 1.1rem 0 0.5rem;
+  line-height: 1.35;
+}
+
+.tiptap-editor .ProseMirror p {
+  margin: 0 0 0.85rem;
+}
+
+.tiptap-editor .ProseMirror ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin: 0.6rem 0 1rem;
+}
+
+.tiptap-editor .ProseMirror ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin: 0.6rem 0 1rem;
+}
+
+.tiptap-editor .ProseMirror blockquote {
+  border-left: 3px solid #d1d5db;
+  padding-left: 1rem;
+  color: #4b5563;
+  font-style: italic;
+  margin: 1rem 0;
+}
+
+.tiptap-editor .ProseMirror pre {
+  background: #f4f5f7;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  margin: 1rem 0;
+}
+
+.tiptap-editor .ProseMirror code {
+  background: #f3f4f6;
+  border-radius: 4px;
+  padding: 0.12rem 0.35rem;
+  font-size: 0.9em;
+}
+
+.tiptap-editor .ProseMirror pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.tiptap-editor .ProseMirror hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 1.5rem 0;
+}
+
+.tiptap-editor .ProseMirror a {
+  color: #3B075B;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tiptap-editor .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  margin: 1rem 0;
+  border: 1px solid #e5e7eb;
+}
+
+.tiptap-editor .ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+  table-layout: fixed;
+}
+
+.tiptap-editor .ProseMirror table td,
+.tiptap-editor .ProseMirror table th {
+  border: 1px solid #d1d5db;
+  padding: 0.55rem 0.75rem;
+  vertical-align: top;
+  min-width: 80px;
+}
+
+.tiptap-editor .ProseMirror table th {
+  background: #f8f9fa;
+  font-weight: 600;
+  text-align: left;
+}
