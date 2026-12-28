@@ -71,6 +71,8 @@ const NAV_GROUPS = [
     items: [
       { label: "User Management", href: "/admin/users", icon: Users },
       { label: "Contact Messages", href: "/admin/messages", icon: Mail },
+      { label: "Lead Magnet", href: "/admin/leads", icon: Users },
+      { label: "Contact Settings", href: "/admin/contact-settings", icon: Settings },
       { label: "SEO Management", href: "/admin/seo", icon: SearchCheck },
     ],
   },

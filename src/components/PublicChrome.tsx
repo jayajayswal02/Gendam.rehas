@@ -1,10 +1,16 @@
 "use client";
 
 import React, { useEffect } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { BackToTop } from "./BackToTop";
+
+const PublicLeadExperience = dynamic(
+  () => import("./lead-magnet/PublicLeadExperience"),
+  { ssr: false }
+);
 
 export function PublicChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -40,6 +46,7 @@ export function PublicChrome({ children }: { children: React.ReactNode }) {
       <main className="flex-1">{children}</main>
       <Footer />
       <BackToTop />
+      <PublicLeadExperience />
     </>
   );
 }

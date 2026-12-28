@@ -16,23 +16,89 @@ async function initializeContentMetadata(pool: Pool): Promise<void> {
   `);
 }
 
+async function initializeLeadSchema(pool: Pool): Promise<void> {
+  const statements = [
+    `CREATE TABLE IF NOT EXISTS leads (
+      id SERIAL PRIMARY KEY,
+      full_name TEXT NOT NULL,
+      country_code TEXT NOT NULL,
+      calling_code TEXT NOT NULL,
+      phone_number TEXT NOT NULL,
+      phone_e164 TEXT NOT NULL UNIQUE,
+      service_id INTEGER REFERENCES contents(id) ON DELETE SET NULL,
+      service_label TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'NEW'
+        CHECK (status IN ('NEW', 'CONTACTED', 'INTERESTED', 'FOLLOW_UP', 'CONVERTED', 'NOT_INTERESTED')),
+      language TEXT NOT NULL DEFAULT 'en' CHECK (language IN ('en', 'hi')),
+      consent_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS lead_notes (
+      id SERIAL PRIMARY KEY,
+      lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+      note TEXT NOT NULL,
+      created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS lead_activities (
+      id SERIAL PRIMARY KEY,
+      lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+      actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      action TEXT NOT NULL,
+      details TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS lead_submission_limits (
+      ip_hash TEXT PRIMARY KEY,
+      window_started_at TEXT NOT NULL,
+      request_count INTEGER NOT NULL DEFAULT 1
+    )`,
+    `CREATE TABLE IF NOT EXISTS lead_contact_settings (
+      id SMALLINT PRIMARY KEY CHECK (id = 1),
+      whatsapp_number TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL DEFAULT '',
+      whatsapp_message TEXT NOT NULL DEFAULT '',
+      whatsapp_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+      email_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+      popup_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+      popup_delay_seconds INTEGER NOT NULL DEFAULT 30 CHECK (popup_delay_seconds BETWEEN 5 AND 3600),
+      updated_at TEXT NOT NULL
+    )`,
+    "CREATE INDEX IF NOT EXISTS leads_status_created_idx ON leads (status, created_at DESC)",
+    "CREATE INDEX IF NOT EXISTS leads_name_idx ON leads (lower(full_name))",
+    "CREATE INDEX IF NOT EXISTS lead_notes_lead_created_idx ON lead_notes (lead_id, created_at DESC)",
+    "CREATE INDEX IF NOT EXISTS lead_activities_lead_created_idx ON lead_activities (lead_id, created_at DESC)",
+    "CREATE INDEX IF NOT EXISTS lead_submission_limits_window_idx ON lead_submission_limits (window_started_at)",
+  ];
+
+  for (const statement of statements) {
+    await pool.query(statement);
+  }
+}
+
 export async function getDb(): Promise<Pool> {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error("DATABASE_URL must be configured to access the application database.");
   }
 
-  if (!global.__gendamNeonPool) {
-    global.__gendamNeonPool = new Pool({ connectionString });
-  }
+  const pool = global.__gendamNeonPool ?? new Pool({ connectionString });
+  global.__gendamNeonPool = pool;
   if (!global.__gendamSchemaPromise) {
-    global.__gendamSchemaPromise = initializeContentMetadata(global.__gendamNeonPool).catch((error) => {
+    global.__gendamSchemaPromise = (async () => {
+      await initializeContentMetadata(pool);
+      await initializeLeadSchema(pool);
+    })().catch((error) => {
       global.__gendamSchemaPromise = undefined;
       throw error;
     });
   }
   await global.__gendamSchemaPromise;
-  return global.__gendamNeonPool;
+  return pool;
 }
 
 export async function logAdminActivity(

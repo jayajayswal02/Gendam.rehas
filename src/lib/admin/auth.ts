@@ -7,10 +7,14 @@ import type { UserRole } from "./validators";
 export const ADMIN_COOKIE_NAME = "gendam-admin-session";
 
 function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.ADMIN_JWT_SECRET ||
-    "gendam-ilmu-gendam-local-admin-secret-key-change-in-production-2026";
-  return new TextEncoder().encode(secret);
+  const secret = process.env.ADMIN_JWT_SECRET;
+  if (secret) return new TextEncoder().encode(secret);
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("ADMIN_JWT_SECRET must be configured in production.");
+  }
+  return new TextEncoder().encode(
+    "gendam-ilmu-gendam-local-admin-secret-key-change-in-production-2026"
+  );
 }
 
 export interface AdminSessionUser {
