@@ -1,0 +1,403 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  font-family: var(--font-sans);
+  overflow: hidden;
+  padding: 96px 0 80px;
+  scroll-margin-top: 76px;
+  /* parang-style diagonal batik bands */
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 46px,
+      color-mix(in srgb, var(--primary) 4%, transparent) 46px 50px,
+      transparent 50px 58px,
+      color-mix(in srgb, var(--secondary) 9%, transparent) 58px 60px
+    ),
+    linear-gradient(
+      180deg,
+      var(--background),
+      var(--secondary-light) 55%,
+      var(--primary-light)
+    );
+}
+
+.section:lang(hi),
+.title:lang(hi) {
+  font-family: var(--font-devanagari);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+.heading {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.disclaimer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 18px;
+  border: 1px solid var(--secondary);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 0.875rem;
+}
+.disclaimer svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Saron: six bronze-framed bars that step down in height */
+.saron {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  max-width: 940px;
+  margin: 48px auto 0;
+  padding: 0 18px;
+  /* the two rails the bars rest on */
+  background:
+    linear-gradient(var(--primary-dark) 0 0) 0 28% / 100% 8px no-repeat,
+    linear-gradient(var(--primary-dark) 0 0) 0 72% / 100% 8px no-repeat;
+}
+
+.key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 160px;
+  padding: 24px 8px;
+  border: 2px solid var(--secondary);
+  border-radius: var(--radius-md) / var(--radius-lg);
+  background: linear-gradient(
+    90deg,
+    var(--surface),
+    var(--secondary-light) 50%,
+    var(--surface)
+  );
+  color: var(--primary-dark);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.15s;
+}
+.key:nth-child(2) {
+  height: 152px;
+}
+.key:nth-child(3) {
+  height: 144px;
+}
+.key:nth-child(4) {
+  height: 136px;
+}
+.key:nth-child(5) {
+  height: 128px;
+}
+.key:nth-child(6) {
+  height: 120px;
+}
+
+/* pins holding each bar */
+.key::before,
+.key::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--secondary);
+}
+.key::before {
+  top: 8px;
+}
+.key::after {
+  bottom: 8px;
+}
+.key svg {
+  width: 22px;
+  height: 22px;
+}
+.key:hover {
+  transform: translateY(-3px);
+}
+.key:active {
+  transform: translateY(3px);
+}
+.key[aria-selected="true"] {
+  background: var(--primary);
+  color: var(--surface);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--secondary) 35%, transparent);
+}
+.key[aria-selected="true"] svg {
+  color: var(--secondary);
+}
+.key:focus-visible,
+.panel:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
+
+/* Stage: joglo roof, shadow screen, banana-trunk base */
+.stage {
+  max-width: 940px;
+  margin: 40px auto 0;
+}
+.roof {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.roofTop {
+  fill: var(--primary);
+  stroke: var(--secondary);
+  stroke-width: 3;
+}
+.roofBase {
+  fill: var(--primary-dark);
+  stroke: var(--secondary);
+  stroke-width: 3;
+}
+.goldLine {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.screen {
+  display: grid;
+  margin: 0 4%;
+  border-inline: 14px solid var(--primary-dark);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--secondary),
+    var(--shadow-lg);
+}
+
+.panel {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding: 32px 36px 32px 24px;
+  visibility: hidden;
+  opacity: 0;
+}
+.active {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+
+.shadowPlay {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 260px;
+  background: radial-gradient(
+    circle at 50% 48%,
+    var(--secondary-light) 0,
+    color-mix(in srgb, var(--secondary) 55%, transparent) 35%,
+    transparent 68%
+  );
+}
+
+/* blencong: the oil lamp hung above a wayang screen */
+.lamp {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 44px;
+  background: var(--secondary);
+  transform-origin: top;
+}
+.lamp::after {
+  content: "";
+  position: absolute;
+  bottom: -18px;
+  left: -10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 0 50% 50%;
+  background: linear-gradient(135deg, var(--secondary-light), var(--warning));
+  transform: rotate(-45deg);
+}
+
+.puppet {
+  width: 120px;
+  height: 120px;
+  margin-top: 40px;
+  color: var(--primary);
+  stroke-width: 1.4;
+  filter: drop-shadow(
+    10px 12px 3px color-mix(in srgb, var(--primary-dark) 22%, transparent)
+  );
+}
+
+.title {
+  margin: 0;
+  color: var(--primary-dark);
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 500;
+}
+.subtitle {
+  margin: 8px 0 16px;
+  padding-left: 14px;
+  border-left: 3px solid var(--secondary);
+  color: var(--primary);
+}
+.text {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.75;
+}
+.context {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px dashed var(--secondary);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.log {
+  height: 26px;
+  border: 2px solid var(--secondary);
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--primary) 0 60px,
+    var(--primary-dark) 60px 64px
+  );
+}
+
+/* Bamboo groves */
+.bamboo {
+  position: absolute;
+  bottom: 0;
+  width: 170px;
+  height: min(600px, 75%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.left {
+  left: 0;
+}
+.right {
+  right: 0;
+  transform: scaleX(-1);
+}
+.stalk,
+.stalkThin {
+  fill: none;
+  stroke: var(--primary);
+  stroke-linecap: round;
+}
+.stalk {
+  stroke-width: 9;
+}
+.stalkThin {
+  stroke-width: 5;
+}
+.joint {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 4;
+}
+.leaf {
+  fill: var(--primary-light);
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+/* Motion runs only while on screen */
+.playing .lamp {
+  animation: swing 4s ease-in-out infinite alternate;
+}
+.playing .active .puppet {
+  animation: rise 0.6s ease-out;
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-6deg);
+  }
+}
+
+@media (max-width: 1200px) {
+  .bamboo {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .section {
+    padding: 64px 0 56px;
+  }
+  .saron {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    background: none;
+  }
+  .saron .key {
+    height: 124px;
+  }
+  .screen {
+    margin: 0;
+    border-inline-width: 8px;
+  }
+  .panel {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 0 20px 28px;
+  }
+  .shadowPlay {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 420px) {
+  .saron {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing .lamp,
+  .playing .active .puppet {
+    animation: none;
+  }
+  .key,
+  .active {
+    transition: none;
+  }
+}
