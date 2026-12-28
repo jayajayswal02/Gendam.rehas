@@ -1,0 +1,572 @@
+.section {
+  margin: 0;
+  padding: 0;
+  position: relative;
+  isolation: isolate;
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+.section:lang(hi) {
+  font-family: var(--font-devanagari);
+}
+.section svg {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.section svg .gold {
+  stroke: var(--secondary);
+  stroke-width: 2.4;
+}
+.section button,
+.section summary,
+.scroll {
+  cursor: pointer;
+}
+.section :is(button, summary, a):focus-visible {
+  outline: 3px solid var(--info);
+  outline-offset: 3px;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 0 1rem;
+  text-align: center;
+  overflow: hidden;
+}
+.heading {
+  position: relative;
+  max-width: 52rem;
+}
+.heading > *,
+.heading :is(h2, p) {
+  margin-block: 0;
+  padding-block: 0;
+}
+.heading :is(h2, p) + :is(h2, p),
+.heading h2 {
+  margin-top: 0.75rem;
+}
+.section .gaze {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(94vw, 94vh);
+  height: min(94vw, 94vh);
+  opacity: 0.22;
+}
+.spin {
+  transform-origin: 200px 200px;
+  animation: spin 90s linear infinite;
+}
+.pulse {
+  transform-origin: center;
+  animation: breathe 7s ease-in-out infinite;
+}
+.pulse:nth-of-type(2) {
+  animation-delay: -2s;
+}
+.pulse:nth-of-type(3) {
+  animation-delay: -4s;
+}
+.wing {
+  position: absolute;
+  bottom: 1rem;
+  width: clamp(5rem, 22vw, 23rem);
+  height: auto;
+  opacity: 0.3;
+  transform-origin: 50% 100%;
+  animation: sway 9s ease-in-out infinite alternate;
+}
+.wingStart {
+  left: 2vw;
+}
+.wingEnd {
+  right: 2vw;
+  animation-delay: -5s;
+}
+.scroll {
+  position: absolute;
+  bottom: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--secondary);
+  border-radius: 50%;
+  background: var(--surface);
+  animation: bob 3s ease-in-out infinite;
+}
+
+/* Content */
+.content {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  padding-block: 2rem 0;
+  scroll-margin-top: 5rem;
+}
+.intro,
+.layout {
+  display: grid;
+  gap: 1.5rem;
+}
+.answer,
+.disclaimer {
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  line-height: 1.7;
+}
+.answer h3,
+.faq h3,
+.title {
+  font-family: var(--font-serif);
+  color: var(--primary-dark);
+}
+.section:lang(hi) :is(h3, .title) {
+  font-family: var(--font-devanagari);
+}
+.disclaimer {
+  display: flex;
+  gap: 0.875rem;
+  background: var(--secondary-light);
+}
+.disclaimer svg {
+  flex: none;
+}
+
+.spotlight {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 12rem 12rem var(--radius-lg) var(--radius-lg);
+  background: var(--primary-light);
+  border: 2px solid var(--secondary);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  scroll-margin-top: 5rem;
+}
+.emblem {
+  justify-self: center;
+  width: min(65%, 17rem);
+  height: auto;
+  animation: float 7s ease-in-out infinite;
+}
+.keris {
+  position: absolute;
+  top: 6rem;
+  right: 0.75rem;
+  width: clamp(1.75rem, 8%, 3.5rem);
+  height: auto;
+  opacity: 0.7;
+  animation: float 8s ease-in-out -3s infinite;
+}
+.kicker {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+.title {
+  font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+  line-height: 1.35;
+}
+.lenses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.lenses button {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.75rem 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.lenses button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--surface);
+}
+.section .lenses button[aria-pressed="true"] svg {
+  stroke: var(--secondary);
+}
+.lenses svg,
+.badge svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.lensText {
+  min-height: 6rem;
+  line-height: 1.7;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.nav button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 1px solid var(--secondary);
+  background: var(--surface);
+}
+.progress {
+  flex: 1;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+.progress progress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--primary);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.875rem;
+  align-content: start;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.list li {
+  display: grid;
+}
+.card {
+  display: flex;
+  gap: 0.875rem;
+  padding: 1.1rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.card:hover,
+.card[data-seen="true"] {
+  border-color: var(--secondary);
+}
+.card[aria-pressed="true"] {
+  background: var(--secondary-light);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+.number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50% 50% var(--radius-sm) var(--radius-sm);
+  background: var(--primary);
+  color: var(--surface);
+  font-family: var(--font-serif);
+}
+.cardBody {
+  display: grid;
+  gap: 0.5rem;
+}
+.cardTitle {
+  font-weight: 600;
+  line-height: 1.5;
+}
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.faq h3 {
+  text-align: center;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  margin-bottom: 1.5rem;
+}
+.faqGrid {
+  display: grid;
+  gap: 0.875rem;
+  align-items: start;
+}
+.faqGrid details {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+}
+.faqGrid summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  list-style: none;
+  font-weight: 600;
+}
+.faqGrid summary svg {
+  flex: none;
+  transition: transform 0.25s;
+}
+.faqGrid details[open] summary svg {
+  transform: rotate(180deg);
+}
+.faqGrid details p {
+  margin-top: 0.75rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* Finale */
+.finale {
+  position: relative;
+  z-index: -1;
+  overflow: hidden;
+  margin-top: calc(-1 * min(5vw, 5rem));
+}
+
+/* Page-long line art */
+.body {
+  position: relative;
+  isolation: isolate;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.section svg.kawung {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+}
+.section svg.mark {
+  position: absolute;
+  width: clamp(7rem, 24vw, 24rem);
+  height: auto;
+  opacity: 0.16;
+}
+.backdrop .mark:nth-of-type(2) {
+  top: 2%;
+  left: 1%;
+}
+.backdrop .mark:nth-of-type(3) {
+  top: 24%;
+  right: 1%;
+}
+.backdrop .mark:nth-of-type(4) {
+  top: 48%;
+  left: 1%;
+  width: clamp(4rem, 9vw, 9rem);
+}
+.backdrop .mark:nth-of-type(5) {
+  top: 68%;
+  right: 1%;
+}
+.complete:not(:empty) {
+  padding: min(6vw, 6rem) 1rem 0.5rem;
+}
+.complete {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--primary);
+}
+.landscape {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+}
+.section svg .moon {
+  fill: var(--secondary-light);
+  stroke: var(--secondary);
+}
+.section svg .hill {
+  fill: color-mix(in srgb, var(--primary) 9%, transparent);
+  stroke: none;
+}
+.section svg .solid {
+  fill: var(--primary);
+}
+.swing {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+.ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 5s ease-out infinite;
+}
+.smoke {
+  stroke-dasharray: 60 24;
+  animation: rise 7s linear infinite;
+}
+.water {
+  animation: drift 8s ease-in-out infinite alternate;
+}
+
+.petals {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+}
+.petals svg {
+  width: clamp(0.9rem, 2vw, 1.75rem);
+  height: clamp(0.9rem, 2vw, 1.75rem);
+  opacity: 0;
+  animation: fall 11s linear infinite;
+}
+.section .petals svg {
+  fill: var(--surface);
+  stroke: var(--secondary);
+}
+.petals svg:nth-child(2n) {
+  animation-duration: 14s;
+  animation-delay: -4s;
+}
+.petals svg:nth-child(3n) {
+  animation-duration: 17s;
+  animation-delay: -9s;
+}
+.petals svg:nth-child(5n) {
+  animation-delay: -7s;
+}
+.finale[data-complete="true"] .petals svg {
+  fill: var(--secondary);
+}
+
+.fade {
+  animation: appear 0.4s ease both;
+}
+
+@media (min-width: 768px) {
+  .intro,
+  .faqGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(22rem, 2fr) 3fr;
+    align-items: start;
+  }
+  .spotlight {
+    position: sticky;
+    top: 5rem;
+  }
+}
+/* Short laptop screens: let the tall card scroll normally */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .spotlight {
+    position: relative;
+    top: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.07);
+    opacity: 0.45;
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  to {
+    stroke-dashoffset: 168;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(-24px);
+  }
+}
+@keyframes fall {
+  0% {
+    transform: translate(0, -2rem) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(1.5rem, 12vw) rotate(160deg);
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(-1rem, 24vw) rotate(320deg);
+    opacity: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
