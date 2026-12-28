@@ -1,1 +1,1 @@
-export { AdminDashboardPage as default } from "../page";
+export { default } from "../page";

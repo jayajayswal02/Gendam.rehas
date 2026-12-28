@@ -118,9 +118,7 @@ export function AdminShell({
     document.cookie = `gendam-admin-section=${encodeURIComponent(href)}; path=/; max-age=86400; samesite=lax`;
     setActiveSection(href);
     setMobileOpen(false);
-    window.history.replaceState(null, "", "/dashboard");
-    router.push("/dashboard");
-    router.refresh();
+    router.push(href);
   };
 
   const handleLogout = async () => {

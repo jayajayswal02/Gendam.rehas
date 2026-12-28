@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
 import { BlogIndexView } from "@/components/BlogIndexView";
 import { getPublishedBlogs } from "@/lib/blog";
 
@@ -11,6 +12,9 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function BlogPage() {
-  const articles = await getPublishedBlogs();
+  const headerStore = await headers();
+  const cookieStore = await cookies();
+  const language = headerStore.get("x-gendam-lang") ?? cookieStore.get("gendam-lang")?.value;
+  const articles = await getPublishedBlogs(language === "hi" ? "hi" : "en");
   return <BlogIndexView articles={articles} />;
 }

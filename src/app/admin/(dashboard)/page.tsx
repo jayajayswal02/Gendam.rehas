@@ -70,7 +70,7 @@ interface OverviewResponse {
 
 const PIE_COLORS = ["#3B075B", "#64108A", "#D9AD55", "#9B5DE5"];
 
-export function AdminDashboardPage() {
+export default function AdminDashboardPage() {
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -367,5 +367,3 @@ export function AdminDashboardPage() {
     </div>
   );
 }
-
-export default AdminDashboardPage;
