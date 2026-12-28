@@ -39,7 +39,6 @@ interface LeadForm {
   countryCode: CountryCode;
   phoneNumber: string;
   serviceId: string;
-  consent: boolean;
   website: string;
 }
 
@@ -79,7 +78,6 @@ function getText(language: "en" | "hi") {
         phone: "फ़ोन नंबर",
         service: "सेवा",
         other: "अन्य",
-        consent: "कृपया मेरी पूछताछ के बारे में मुझसे संपर्क करें।",
         submit: "संपर्क अनुरोध भेजें",
         close: "बंद करें",
         success: "धन्यवाद! आपकी जानकारी सुरक्षित रूप से भेज दी गई है।",
@@ -96,7 +94,6 @@ function getText(language: "en" | "hi") {
         phone: "Phone number",
         service: "Service",
         other: "Other",
-        consent: "Please contact me about my enquiry.",
         submit: "Request a call",
         close: "Close",
         success: "Thank you. Your request has been securely received.",
@@ -118,7 +115,6 @@ export default function PublicLeadExperience() {
     countryCode: "IN",
     phoneNumber: "",
     serviceId: "other",
-    consent: false,
     website: "",
   });
   const [showPopup, setShowPopup] = useState(false);
@@ -258,7 +254,6 @@ export default function PublicLeadExperience() {
           ? "Choose a country from the list."
           : "",
       phoneNumber: validatePhone(form.countryCode, form.phoneNumber),
-      consent: form.consent ? "" : "Please provide consent to be contacted.",
     };
     setFieldErrors(nextErrors);
     return !Object.values(nextErrors).some(Boolean);
@@ -280,7 +275,6 @@ export default function PublicLeadExperience() {
           phoneNumber: form.phoneNumber,
           serviceId: form.serviceId,
           language: lang,
-          consent: form.consent,
           website: form.website,
         }),
       });
@@ -590,20 +584,6 @@ export default function PublicLeadExperience() {
                   </select>
                   {loadError && <span className={styles.fieldError}>{copy.loadError}</span>}
                 </div>
-
-                <label className={styles.consent}>
-                  <input
-                    type="checkbox"
-                    checked={form.consent}
-                    required
-                    onChange={(event) => setField("consent", event.target.checked)}
-                    aria-invalid={Boolean(fieldErrors.consent)}
-                  />
-                  <span>{copy.consent}</span>
-                </label>
-                {fieldErrors.consent && (
-                  <span className={styles.fieldError}>{fieldErrors.consent}</span>
-                )}
 
                 <div className={styles.honeypot} aria-hidden="true">
                   <label htmlFor="lead-website">Website</label>

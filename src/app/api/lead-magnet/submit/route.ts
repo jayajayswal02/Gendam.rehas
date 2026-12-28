@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
   const parsed = leadSubmissionSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Please check the form fields and consent before submitting." },
+      { error: "Please check the form fields before submitting." },
       { status: 400, headers: NO_STORE }
     );
   }

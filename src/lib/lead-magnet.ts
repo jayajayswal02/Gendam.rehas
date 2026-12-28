@@ -38,7 +38,6 @@ export const leadSubmissionSchema = z.object({
       "Choose a valid service."
     ),
   language: z.enum(["en", "hi"]),
-  consent: z.literal(true),
   website: z.string().trim().max(200).optional().default(""),
 });
 

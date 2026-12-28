@@ -263,30 +263,6 @@
   line-height: 1.35;
 }
 
-.consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  color: var(--text-secondary);
-  font-size: 0.77rem;
-  line-height: 1.45;
-}
-
-.consent input {
-  width: 1rem;
-  height: 1rem;
-  flex: 0 0 auto;
-  margin-top: 0.08rem;
-  accent-color: var(--primary);
-}
-
-.consent a {
-  color: var(--primary);
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
 .formError {
   margin: 0;
 }
