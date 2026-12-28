@@ -1,0 +1,298 @@
+.section {
+  padding-block: 1.5rem 2rem;
+  color: var(--text-primary);
+  background: radial-gradient(
+    circle at 50% 12%,
+    var(--surface),
+    var(--secondary-light) 45%,
+    var(--primary-light)
+  );
+}
+.plum {
+  fill: var(--primary);
+}
+.gold {
+  fill: var(--secondary);
+}
+.goldLine {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plumLine {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.lamps {
+  display: flex;
+  justify-content: space-between;
+}
+.lamp {
+  width: clamp(56px, 8vw, 100px);
+}
+.swing {
+  transform-origin: 0 2px;
+  animation: swing 4s ease-in-out infinite alternate;
+}
+.lamp:nth-child(2) .swing {
+  animation-delay: -4s;
+}
+.glow {
+  fill: color-mix(in srgb, var(--secondary) 35%, transparent);
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  text-align: center;
+}
+.gunungan {
+  grid-row: 2;
+  width: min(100%, 8rem);
+  height: auto;
+  justify-self: center;
+}
+.sway {
+  transform-origin: 100px 318px;
+  animation: swing 6s ease-in-out infinite alternate;
+}
+.heading {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 18rem;
+}
+.mandala {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.35;
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1;
+  animation: spin 90s linear infinite;
+}
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.heading h2 {
+  margin: 0;
+  color: var(--primary-dark);
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 1.3rem + 3vw, 3.75rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.answer {
+  max-width: 52rem;
+  margin: 2rem auto;
+  padding: 1.75rem;
+  border: 2px solid var(--secondary);
+  border-radius: var(--radius-lg);
+  outline: 1px solid var(--secondary);
+  outline-offset: 6px;
+  background: var(--primary-dark);
+  color: var(--surface);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+.answer p {
+  margin: 0.25rem 0;
+}
+.answerLabel {
+  color: var(--secondary);
+  font-weight: 700;
+}
+.answerText {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 1rem + 1.2vw, 1.9rem);
+  line-height: 1.4;
+}
+.small {
+  font-size: 0.8rem;
+}
+
+.story {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  margin-block: 3rem;
+  line-height: 1.8;
+}
+.figure {
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.text {
+  min-width: 0;
+}
+
+.explorer {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}
+.tabs button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--primary);
+  font: 600 0.95rem var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.25s,
+    background-color 0.25s;
+}
+.tabs button:hover {
+  transform: translateY(-3px);
+}
+.tabs button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--surface);
+}
+.tabs svg {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.panel {
+  padding: 1.5rem 0.75rem 0.5rem;
+  text-align: center;
+  line-height: 1.8;
+  animation: appear 0.4s ease-out;
+}
+.panel h3 {
+  margin: 0 0 0.5rem;
+  color: var(--primary);
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+}
+.panel p {
+  max-width: 45rem;
+  margin: 0 auto;
+}
+
+.scene {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: clamp(0.5rem, 4vw, 3rem);
+  align-items: end;
+  max-width: 56rem;
+  margin: 3rem auto 0;
+}
+.gong,
+.gate {
+  width: 100%;
+  height: auto;
+}
+.frameWood {
+  fill: none;
+  stroke: var(--primary-dark);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.petal {
+  fill: var(--secondary);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.water {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  opacity: 0.35;
+}
+
+@media (min-width: 768px) {
+  .header {
+    grid-template-columns: 1fr 3fr 1fr;
+  }
+  .gunungan {
+    grid-row: 1;
+    width: min(100%, 14rem);
+  }
+  .heading {
+    grid-column: 2;
+  }
+}
+@media (min-width: 1024px) {
+  .story {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
