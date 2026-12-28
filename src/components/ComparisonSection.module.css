@@ -1,0 +1,68 @@
+.section { position: relative; isolation: isolate; overflow: hidden; background: var(--background); color: var(--text-primary); font-family: var(--font-sans); }
+.section:lang(hi) { font-family: var(--font-devanagari); }
+.section svg { fill: none; stroke: var(--primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.section button, .section summary { font: inherit; cursor: pointer; }
+.section :is(button, summary):focus-visible { outline: 3px solid var(--info); outline-offset: 3px; }
+.section svg.parang { position: absolute; inset: 0; z-index: -1; opacity: .16; }
+
+.heading { max-width: 52rem; margin-inline: auto; }
+
+.content { display: grid; grid-template-columns: minmax(0, 68rem); justify-content: center; gap: 1.25rem; padding-block: clamp(4.5rem, 8vw, 6.5rem) 0; text-align: center; }
+.title { margin: 0; font-family: var(--font-serif); font-size: clamp(1.4rem, 3vw, 2rem); color: var(--primary-dark); }
+.section:lang(hi) :is(h3, h4) { font-family: var(--font-devanagari); }
+.badge { margin: -.75rem 0 0; font-size: .85rem; color: var(--text-secondary); }
+
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.chips button { padding: .6rem 1.1rem; border: 1px solid var(--secondary); border-radius: 2rem; background: var(--surface); color: var(--primary); }
+.chips button[aria-pressed="true"] { background: var(--primary); color: var(--surface); }
+
+.stage { position: relative; display: grid; gap: 1rem; }
+.panel { min-height: 14rem; display: grid; align-content: center; gap: .75rem; padding: 2.5rem 1.5rem; border: 2px solid var(--secondary); border-radius: 10rem 10rem var(--radius-lg) var(--radius-lg); box-shadow: var(--shadow-lg); line-height: 1.7; animation: appear .45s ease both; }
+.panel:first-child { background: var(--primary-dark); color: var(--surface); }
+.panel:nth-child(2) { background: var(--surface); }
+.panel h4 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.5rem, 3.5vw, 2.4rem); line-height: 1.3; }
+.panel p { margin: 0; }
+.label { font-size: .85rem; font-weight: 600; color: var(--secondary); }
+.panel:nth-child(2) .label { color: var(--primary); }
+.seal { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 2px solid var(--primary); background: var(--secondary-light); transform: rotate(90deg); }
+.seal svg { width: 1.5rem; height: 1.5rem; }
+
+.nav { display: flex; justify-content: center; align-items: center; gap: 1.25rem; }
+.nav button { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid var(--secondary); background: var(--surface); }
+
+.all { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); text-align: left; overflow: hidden; }
+.all summary { display: flex; justify-content: center; align-items: center; gap: .5rem; padding: 1rem; list-style: none; font-weight: 600; color: var(--primary); }
+.all summary svg { transition: transform .25s; }
+.all[open] summary svg { transform: rotate(180deg); }
+.all table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.all :is(th, td) { padding: .875rem; text-align: left; vertical-align: top; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.all th { background: var(--primary-light); color: var(--primary); }
+.all :is(strong, span) { display: block; }
+.all span { font-size: .85rem; color: var(--text-secondary); }
+
+.footnote { display: flex; gap: .75rem; margin: 0; padding: 1rem 1.25rem; border-radius: var(--radius-md); background: var(--secondary-light); text-align: left; line-height: 1.7; }
+.footnote svg { flex: none; width: 1.2rem; height: 1.2rem; margin-top: .2rem; }
+
+.pendopo { display: block; width: 100%; height: auto; margin-top: 1rem; }
+.section svg .leaf { fill: color-mix(in srgb, var(--primary) 12%, transparent); }
+.section svg .roof { fill: var(--secondary-light); stroke-width: 2.4; }
+.tree { transform-box: fill-box; transform-origin: bottom; animation: sway-soft 8s ease-in-out infinite alternate; }
+.smoke { stroke-dasharray: 50 20; animation: rise 7s linear infinite; }
+.section svg .firefly { fill: var(--warning); stroke: none; animation: glow 4s ease-in-out infinite; }
+.section svg .firefly:nth-of-type(2n) { animation-delay: -2s; }
+
+@media (min-width: 768px) {
+  .stage { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .seal { transform: none; }
+}
+
+@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes sway-soft { from { transform: skewX(-.8deg); } to { transform: skewX(.8deg); } }
+@keyframes flicker { to { transform: scale(.85, 1.12); } }
+@keyframes rise { to { stroke-dashoffset: 140; } }
+@keyframes glow { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .section * { animation: none !important; transition: none !important; }
+}
