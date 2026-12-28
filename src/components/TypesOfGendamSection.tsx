@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { GendamTypeDetail } from "@/lib/gendam-data";
 import { useLanguage } from "./LanguageProvider";
+import { SectionHeading } from "./SectionHeading";
 
 function renderTypeIcon(key: GendamTypeDetail["iconKey"]) {
   switch (key) {
@@ -41,21 +42,17 @@ export function TypesOfGendamSection() {
   return (
     <section id="types" className="py-20 sm:py-24 bg-[var(--background)]">
       <div className="site-container">
-        <div className="max-w-3xl mx-auto text-center mb-12">
-          <div className="ornate-divider text-xs uppercase tracking-[0.18em] font-semibold text-[var(--primary)] mb-4">
-            {t.types.eyebrow}
-          </div>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[var(--primary)] mb-4">
-            {t.types.heading}
-          </h2>
-          <p className="text-[var(--text-secondary)] text-base sm:text-lg leading-relaxed mb-4">
-            {t.types.lead}
-          </p>
+        <SectionHeading
+          eyebrow={t.types.eyebrow}
+          title={t.types.heading}
+          description={t.types.lead}
+          className="max-w-3xl mx-auto mb-12"
+        >
           <p className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--primary-light)] border border-[var(--border)] text-xs text-[var(--primary)] font-medium">
             <Info className="w-3.5 h-3.5 text-[var(--secondary)]" />
             {t.types.notePill}
           </p>
-        </div>
+        </SectionHeading>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {t.types.items.map((type, idx) => (

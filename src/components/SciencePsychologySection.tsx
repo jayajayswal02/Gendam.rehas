@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Brain, CheckCircle2, Eye, HelpCircle, MessageCircle, Scale } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import { SectionHeading } from "./SectionHeading";
 
 const PHENOMENA_ICONS = [MessageCircle, Brain, Eye, Scale];
 
@@ -17,17 +18,13 @@ export function SciencePsychologySection() {
     >
       <div className="absolute inset-0 celestial-stars opacity-25 pointer-events-none" />
       <div className="relative site-container">
-        <div className="max-w-3xl mx-auto text-center mb-12">
-          <p className="text-xs uppercase tracking-[0.18em] text-[var(--secondary)] font-semibold mb-4">
-            {t.science.eyebrow}
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold text-white mb-5">
-            {t.science.heading}
-          </h2>
-          <p className="text-base sm:text-lg text-white/85 leading-relaxed">
-            {t.science.lead}
-          </p>
-        </div>
+        <SectionHeading
+          eyebrow={t.science.eyebrow}
+          title={t.science.heading}
+          description={t.science.lead}
+          tone="dark"
+          className="max-w-3xl mx-auto mb-12"
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
           {t.science.phenomena.map((item, idx) => {

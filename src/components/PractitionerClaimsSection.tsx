@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { AlertCircle, ShieldAlert } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import { SectionHeading } from "./SectionHeading";
 
 export function PractitionerClaimsSection() {
   const { lang, t } = useLanguage();
@@ -19,16 +20,13 @@ export function PractitionerClaimsSection() {
     >
       <div className="site-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-5 space-y-5">
-            <div className="ornate-divider justify-start text-xs uppercase tracking-[0.18em] font-semibold text-[var(--primary)]">
-              {t.claims.eyebrow}
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--primary)]">
-              {t.claims.heading}
-            </h2>
-            <p className="text-[var(--text-secondary)] text-base leading-relaxed">
-              {t.claims.lead}
-            </p>
+          <SectionHeading
+            align="start"
+            eyebrow={t.claims.eyebrow}
+            title={t.claims.heading}
+            description={t.claims.lead}
+            className="lg:col-span-5"
+          >
             <div className="rounded-[var(--radius-md)] bg-[var(--warning)]/12 border border-[var(--warning)]/40 p-5 flex items-start gap-3">
               <ShieldAlert className="w-5 h-5 text-[var(--warning)] shrink-0 mt-0.5" />
               <p className="text-sm text-[var(--text-primary)]/90 leading-relaxed">
@@ -37,7 +35,7 @@ export function PractitionerClaimsSection() {
                 {t.claims.disclaimerSuffix}
               </p>
             </div>
-          </div>
+          </SectionHeading>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {t.claims.items.map((claim, idx) => (

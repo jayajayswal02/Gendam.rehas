@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Globe2, Loader2, Mail, Send } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import { SectionHeading } from "./SectionHeading";
 
 export function ContactSection() {
   const { lang, t } = useLanguage();
@@ -73,17 +74,12 @@ export function ContactSection() {
       <div className="site-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-6">
-            <div>
-              <div className="ornate-divider justify-start text-xs uppercase tracking-[0.18em] font-semibold text-[var(--primary)] mb-4">
-                {t.contact.eyebrow}
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--primary)] mb-4">
-                {t.contact.heading}
-              </h2>
-              <p className="text-[var(--text-secondary)] text-base leading-relaxed">
-                {t.contact.lead}
-              </p>
-            </div>
+            <SectionHeading
+              align="start"
+              eyebrow={t.contact.eyebrow}
+              title={t.contact.heading}
+              description={t.contact.lead}
+            />
 
             <div className="space-y-4">
               <div className="rounded-[var(--radius-md)] bg-[var(--surface)] border border-[var(--border)] p-5 flex items-start gap-4">

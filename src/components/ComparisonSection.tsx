@@ -4,6 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Info } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import { SectionHeading } from "./SectionHeading";
 
 export function ComparisonSection() {
   const { t } = useLanguage();
@@ -11,17 +12,12 @@ export function ComparisonSection() {
   return (
     <section id="comparison" className="py-20 sm:py-24 bg-[var(--background)]">
       <div className="site-container">
-        <div className="max-w-3xl mx-auto text-center mb-12">
-          <div className="ornate-divider text-xs uppercase tracking-[0.18em] font-semibold text-[var(--primary)] mb-4">
-            {t.comparison.eyebrow}
-          </div>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[var(--primary)] mb-4">
-            {t.comparison.heading}
-          </h2>
-          <p className="text-[var(--text-secondary)] text-base sm:text-lg leading-relaxed">
-            {t.comparison.lead}
-          </p>
-        </div>
+        <SectionHeading
+          eyebrow={t.comparison.eyebrow}
+          title={t.comparison.heading}
+          description={t.comparison.lead}
+          className="max-w-3xl mx-auto mb-12"
+        />
 
         <motion.div
           initial={{ opacity: 0, y: 18 }}

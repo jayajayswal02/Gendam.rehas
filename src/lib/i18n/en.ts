@@ -45,7 +45,6 @@ export interface SiteContent {
     artAlt: string;
   };
   whatIsGendam: {
-    eyebrow: string;
     heading: string;
     leadPrefix: string;
     leadStrong: string;
@@ -262,7 +261,6 @@ export const EN_CONTENT: SiteContent = {
       "Traditional Javanese-inspired geometric motif symbolizing focused attention and contemplation",
   },
   whatIsGendam: {
-    eyebrow: "Section 01 · Cultural Overview",
     heading: "What is Gendam?",
     leadPrefix: "",
     leadStrong: "Gendam (Ilmu Gendam)",

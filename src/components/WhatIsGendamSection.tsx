@@ -1,61 +1,85 @@
 "use client";
 
-import { useState } from "react";
-import { BookOpen, Globe2, Landmark, Languages } from "lucide-react";
+import { useState, type KeyboardEvent } from "react";
+import { BookOpen, Earth, Landmark, Languages, Sparkles } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import { SectionHeading } from "./SectionHeading";
 import styles from "./WhatIsGendamSection.module.css";
 
-const ICONS = [Globe2, Landmark, Languages, BookOpen];
+const ICONS = [Sparkles, Earth, Landmark, Languages, BookOpen];
 const SITE_URL = "https://gendam.rehas.in/";
-const PETALS = Array.from({ length: 16 }, (_, i) => i * 22.5);
-const LOTUS = "M0 0C-12 -14 -11 -32 0 -46C11 -32 12 -14 0 0Z";
 
-function Gunungan() {
+const LOTUS_ANGLES = [-70, -35, 0, 35, 70];
+const LOTUS = "M0 0C-12 -14 -11 -32 0 -46C11 -32 12 -14 0 0Z";
+// Horizontal positions (%) of the falling flowers. Fixed values avoid hydration mismatch.
+const PETALS = [5, 13, 22, 30, 38, 46, 54, 62, 70, 78, 87, 95];
+const FIREFLIES = [
+  [8, 22],
+  [17, 64],
+  [31, 38],
+  [69, 30],
+  [83, 58],
+  [92, 18],
+  [58, 82],
+  [42, 74],
+];
+
+// Original illustration: volcano, joglo pavilion, palms and a gunungan inside slow rings.
+function HeritageArt({ label }: { label: string }) {
   return (
     <svg
-      className={styles.gunungan}
-      viewBox="-20 -10 240 340"
-      aria-hidden="true"
-      focusable="false"
+      className={styles.art}
+      viewBox="0 0 400 300"
+      role="img"
+      aria-label={label}
     >
-      <g className={styles.sway}>
+      <circle cx="200" cy="130" r="92" className={styles.glow} />
+      {[70, 94, 118].map((r) => (
+        <circle key={r} cx="200" cy="130" r={r} className={styles.ring} />
+      ))}
+      <path
+        className={styles.hill}
+        d="M10 262L112 130L134 142L152 128L262 262ZM172 262L292 156L390 262Z"
+      />
+      <path
+        className={styles.goldLine}
+        d="M126 108C112 92 140 86 132 68M146 112C160 96 138 84 152 70"
+      />
+
+      <g className={styles.rise}>
         <path
           className={styles.plum}
-          d="M100 4C112 56 152 86 174 138C200 204 186 264 146 296H54C14 264 0 204 26 138C48 86 88 56 100 4Z"
+          d="M200 36C210 78 244 100 260 142C280 192 270 222 242 240H158C130 222 120 192 140 142C156 100 190 78 200 36Z"
         />
         <path
           className={styles.goldLine}
-          d="M100 34C118 78 146 102 160 150C180 208 170 250 138 280H62C30 250 20 208 40 150C54 102 82 78 100 34ZM100 236V72M100 204C68 202 50 182 58 158C78 158 86 176 72 184M100 204C132 202 150 182 142 158C122 158 114 176 128 184M100 154C76 150 64 128 74 108C92 112 96 130 84 136M100 154C124 150 136 128 126 108C108 112 104 130 116 136"
-        />
-        <path
-          className={styles.gold}
-          d="M72 280V250L100 230L128 250V280ZM94 296H106V318H94Z"
+          d="M200 66V214M200 190C176 188 162 172 170 154C186 154 190 170 180 176M200 190C224 188 238 172 230 154C214 154 210 170 220 176M200 146C182 142 174 126 182 112C196 116 198 130 190 134M200 146C218 142 226 126 218 112C204 116 202 130 210 134"
         />
       </g>
-    </svg>
-  );
-}
 
-// Blencong: the hanging lamp of a wayang performance.
-function Lamp() {
-  return (
-    <svg
-      className={styles.lamp}
-      viewBox="-50 0 100 150"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g className={styles.swing}>
-        <path
-          className={styles.goldLine}
-          d="M0 2V62M0 62L-26 104M0 62L26 104"
-        />
-        <circle cy="88" r="20" className={styles.glow} />
-        <path
-          className={styles.gold}
-          d="M0 70C12 84 13 98 0 106C-13 98 -12 84 0 70ZM-34 106H34C28 126 14 132 0 132S-28 126 -34 106Z"
-        />
-      </g>
+      <path
+        className={styles.gold}
+        d="M108 262L140 232H166L180 208H220L234 232H260L292 262Z"
+      />
+      <path
+        className={styles.woodLine}
+        d="M132 264V286M172 264V286M228 264V286M268 264V286M96 288H304"
+      />
+
+      {["", "translate(400 0) scale(-1 1)"].map((flip) => (
+        <g key={flip} transform={flip}>
+          <g className={styles.sway}>
+            <path
+              className={styles.woodLine}
+              d="M52 288C58 244 52 208 62 176"
+            />
+            <path
+              className={styles.leaf}
+              d="M62 176C40 150 16 156 8 176C30 168 46 172 62 176C52 144 66 128 90 126C74 140 68 156 62 176C86 154 108 162 114 184C96 174 80 174 62 176Z"
+            />
+          </g>
+        </g>
+      ))}
     </svg>
   );
 }
@@ -69,12 +93,15 @@ function Gong() {
       focusable="false"
     >
       <path
-        className={styles.frameWood}
+        className={styles.woodLine}
         d="M8 146V16H112V146M0 146H24M96 146H120M42 16L46 40M78 16L74 40"
       />
-      <circle cx="60" cy="80" r="42" className={styles.gold} />
-      <circle cx="60" cy="80" r="29" className={styles.plumLine} />
-      <circle cx="60" cy="80" r="10" className={styles.plum} />
+      <circle cx="60" cy="80" r="42" className={styles.ripple} />
+      <g className={styles.disc}>
+        <circle cx="60" cy="80" r="42" className={styles.gold} />
+        <circle cx="60" cy="80" r="29" className={styles.plumLine} />
+        <circle cx="60" cy="80" r="10" className={styles.plum} />
+      </g>
     </svg>
   );
 }
@@ -96,16 +123,107 @@ function Gate() {
           d="M10 198V178H24V142H38V110H52V80H66V54H80V30H94V8L116 4V198Z"
         />
       ))}
-      <g transform="translate(150 192)">
-        {[-70, -35, 0, 35, 70].map((angle) => (
-          <path
-            key={angle}
-            d={LOTUS}
-            className={styles.petal}
-            transform={`rotate(${angle})`}
-          />
-        ))}
+      <g transform="translate(150 192) scale(1.3)">
+        <g className={styles.bloom}>
+          {LOTUS_ANGLES.map((angle) => (
+            <path
+              key={angle}
+              d={LOTUS}
+              className={styles.gold}
+              transform={`rotate(${angle})`}
+            />
+          ))}
+        </g>
       </g>
+    </svg>
+  );
+}
+
+// Decorative layer: kawung batik lattice, mega mendung clouds and fireflies.
+function Backdrop() {
+  const cloud =
+    "M0 40C10 14 46 14 52 36C58 0 112 0 116 34C128 18 158 24 156 46C132 56 112 42 96 52C78 64 52 44 34 54C20 60 6 54 0 40ZM22 40C30 28 44 30 46 42M70 38C72 18 100 18 100 36";
+
+  return (
+    <svg className={styles.backdrop} aria-hidden="true" focusable="false">
+      <defs>
+        <pattern
+          id="gendam-kawung"
+          width="96"
+          height="96"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            className={styles.batik}
+            d="M48 48C28 40 16 28 14 14C28 16 40 28 48 48ZM48 48C56 28 68 16 82 14C80 28 68 40 48 48ZM48 48C68 56 80 68 82 82C68 80 56 68 48 48ZM48 48C40 68 28 80 14 82C16 68 28 56 48 48Z"
+          />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#gendam-kawung)" />
+
+      <svg x="0" y="24%" className={styles.free}>
+        <path className={styles.cloud} d={cloud} />
+      </svg>
+      <svg x="100%" y="52%" className={styles.free}>
+        <g transform="translate(-170 0)">
+          <path className={styles.cloud} d={cloud} />
+        </g>
+      </svg>
+
+      {FIREFLIES.map(([x, y]) => (
+        <circle
+          key={`${x}-${y}`}
+          cx={`${x}%`}
+          cy={`${y}%`}
+          r="3"
+          className={styles.firefly}
+        />
+      ))}
+    </svg>
+  );
+}
+
+// Gate, gongs and water sit behind the content at the foot of the section.
+function Ground() {
+  return (
+    <div className={styles.ground} aria-hidden="true">
+      <div className={styles.scene}>
+        <Gong />
+        <Gate />
+        <Gong />
+      </div>
+      <svg
+        className={styles.water}
+        viewBox="0 0 1200 40"
+        preserveAspectRatio="none"
+        focusable="false"
+      >
+        <path d="M0 10Q50 0 100 10T200 10T300 10T400 10T500 10T600 10T700 10T800 10T900 10T1000 10T1100 10T1200 10M0 28Q50 18 100 28T200 28T300 28T400 28T500 28T600 28T700 28T800 28T900 28T1000 28T1100 28T1200 28" />
+      </svg>
+    </div>
+  );
+}
+
+// Frangipani shower. It restarts whenever the parent key changes.
+function Celebration() {
+  return (
+    <svg className={styles.celebration} aria-hidden="true" focusable="false">
+      {PETALS.map((x) => (
+        <svg key={x} x={`${x}%`} y="0" className={styles.free}>
+          <g className={styles.fall}>
+            <g className={styles.flutter}>
+              {[0, 72, 144, 216, 288].map((angle) => (
+                <path
+                  key={angle}
+                  transform={`rotate(${angle})`}
+                  d="M0 0C-7 -4 -7 -13 0 -14C7 -13 7 -4 0 0Z"
+                />
+              ))}
+              <circle r="2.5" />
+            </g>
+          </g>
+        </svg>
+      ))}
     </svg>
   );
 }
@@ -114,15 +232,40 @@ export function WhatIsGendamSection() {
   const { t } = useLanguage();
   const content = t.whatIsGendam;
   const [active, setActive] = useState(0);
+  const tabs = [
+    content.boxLabel,
+    ...content.highlights.map((item) => item.title),
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "DefinedTerm",
-    "@id": `${SITE_URL}#gendam`,
-    name: "Gendam",
-    description: content.boxText,
-    url: `${SITE_URL}#what-is-gendam`,
+    "@type": "WebPage",
+    "@id": `${SITE_URL}#webpage`,
+    url: SITE_URL,
+    name: content.heading,
+    about: {
+      "@type": "DefinedTerm",
+      "@id": `${SITE_URL}#gendam`,
+      name: "Gendam",
+      description: content.boxText,
+      url: `${SITE_URL}#what-is-gendam`,
+    },
   };
+
+  function handleKeys(event: KeyboardEvent<HTMLDivElement>) {
+    const last = tabs.length - 1;
+    const next = {
+      ArrowRight: active === last ? 0 : active + 1,
+      ArrowLeft: active === 0 ? last : active - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+
+    if (next === undefined) return;
+    event.preventDefault();
+    setActive(next);
+    event.currentTarget.querySelectorAll("button")[next]?.focus();
+  }
 
   return (
     <section
@@ -136,111 +279,79 @@ export function WhatIsGendamSection() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
+      <Backdrop />
+      <Ground />
+      <Celebration key={active} />
 
-      <div className="site-container">
-        <div className={styles.lamps}>
-          <Lamp />
-          <Lamp />
-        </div>
+      <div className={`site-container ${styles.content}`}>
+        <SectionHeading title={content.heading} titleId="what-is-gendam-title" />
 
-        <header className={styles.header}>
-          <Gunungan />
-          <div className={styles.heading}>
-            <svg
-              className={styles.mandala}
-              viewBox="-110 -110 220 220"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <circle r="100" />
-              <circle r="62" />
-              {PETALS.map((angle) => (
-                <path
-                  key={angle}
-                  d="M0 -62C14 -74 12 -90 0 -100C-12 -90 -14 -74 0 -62Z"
-                  transform={`rotate(${angle})`}
-                />
-              ))}
-            </svg>
-            <p className={styles.eyebrow}>{content.eyebrow}</p>
-            <h2 id="what-is-gendam-title">{content.heading}</h2>
-          </div>
-          <Gunungan />
-        </header>
-
-        <div className={styles.answer}>
-          <p className={styles.answerLabel}>{content.boxLabel}</p>
-          <p className={styles.answerText}>{content.boxText}</p>
-          <p className={styles.small}>{content.boxNote}</p>
-        </div>
-
-        <div className={styles.story}>
+        <div className={styles.main}>
           <figure className={styles.figure}>
-            <img
-              src="/images/javanese-heritage.svg"
-              alt={content.imageAlt}
-              width={800}
-              height={520}
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption className={styles.small}>
-              {content.imageCaption}
-            </figcaption>
+            <HeritageArt label={content.imageAlt} />
+            <figcaption>{content.imageCaption}</figcaption>
           </figure>
-          <div className={styles.text}>
-            <p>
-              {content.leadPrefix}
-              <strong>{content.leadStrong}</strong>
-              {content.leadSuffix}
-            </p>
-            <p>{content.closingText}</p>
-          </div>
-        </div>
 
-        <div className={styles.explorer}>
-          <div className={styles.tabs}>
-            {content.highlights.map((item, i) => {
-              const Icon = ICONS[i % ICONS.length];
-              return (
-                <button
-                  key={item.title}
-                  type="button"
-                  aria-pressed={i === active}
-                  onClick={() => setActive(i)}
-                >
-                  <Icon aria-hidden="true" />
-                  {item.title}
-                </button>
-              );
-            })}
-          </div>
-          {content.highlights.map((item, i) => (
-            <article
-              key={item.title}
-              className={styles.panel}
-              hidden={i !== active}
+          <div className={styles.explorer}>
+            <div
+              className={styles.tabs}
+              role="tablist"
+              aria-labelledby="what-is-gendam-title"
+              onKeyDown={handleKeys}
             >
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </article>
-          ))}
-        </div>
+              {tabs.map((label, i) => {
+                const Icon = ICONS[i % ICONS.length];
+                return (
+                  <button
+                    key={label}
+                    id={`gendam-tab-${i}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === active}
+                    aria-controls={`gendam-panel-${i}`}
+                    tabIndex={i === active ? 0 : -1}
+                    onClick={() => setActive(i)}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-        <div className={styles.scene}>
-          <Gong />
-          <Gate />
-          <Gong />
+            <article
+              id="gendam-panel-0"
+              role="tabpanel"
+              aria-labelledby="gendam-tab-0"
+              className={styles.panel}
+              hidden={active !== 0}
+              tabIndex={0}
+            >
+              <p className={styles.answerText}>{content.boxText}</p>
+              <p className={styles.note}>{content.boxNote}</p>
+              <p>
+                {content.leadPrefix}
+                <strong>{content.leadStrong}</strong>
+                {content.leadSuffix}
+              </p>
+              <p>{content.closingText}</p>
+            </article>
+            {content.highlights.map((item, i) => (
+              <article
+                key={item.title}
+                id={`gendam-panel-${i + 1}`}
+                role="tabpanel"
+                aria-labelledby={`gendam-tab-${i + 1}`}
+                className={styles.panel}
+                hidden={active !== i + 1}
+                tabIndex={0}
+              >
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))}
+          </div>
         </div>
-        <svg
-          className={styles.water}
-          viewBox="0 0 1200 40"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M0 10Q50 0 100 10T200 10T300 10T400 10T500 10T600 10T700 10T800 10T900 10T1000 10T1100 10T1200 10M0 28Q50 18 100 28T200 28T300 28T400 28T500 28T600 28T700 28T800 28T900 28T1000 28T1100 28T1200 28" />
-        </svg>
       </div>
     </section>
   );

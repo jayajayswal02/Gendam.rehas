@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Clock, Search } from "lucide-react";
 import type { PublishedBlog } from "@/lib/blog";
 import { useLanguage } from "./LanguageProvider";
+import { SectionHeading } from "./SectionHeading";
 
 export function BlogSection({
   articles,
@@ -42,17 +43,12 @@ export function BlogSection({
     >
       <div className="site-container">
         {!standalone && (
-          <div className="max-w-3xl mx-auto text-center mb-12">
-            <div className="ornate-divider text-xs uppercase tracking-[0.18em] font-semibold text-[var(--primary)] mb-4">
-              {t.blog.eyebrow}
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[var(--primary)] mb-4">
-              {t.blog.heading}
-            </h2>
-            <p className="text-[var(--text-secondary)] text-base sm:text-lg leading-relaxed">
-              {t.blog.lead}
-            </p>
-          </div>
+          <SectionHeading
+            eyebrow={t.blog.eyebrow}
+            title={t.blog.heading}
+            description={t.blog.lead}
+            className="max-w-3xl mx-auto mb-12"
+          />
         )}
 
         {featured && activeCategory === "All" && !query.trim() && (

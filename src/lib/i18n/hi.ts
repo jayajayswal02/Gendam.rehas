@@ -43,7 +43,6 @@ export const HI_CONTENT: SiteContent = {
       "एकाग्र ध्यान और चिंतन का प्रतीक पारंपरिक जावानीस शैली की ज्यामितीय कलाकृति",
   },
   whatIsGendam: {
-    eyebrow: "भाग ०१ · सांस्कृतिक परिचय",
     heading: "गेंडम क्या है?",
     leadPrefix: "",
     leadStrong: "गेंडम (इल्मु गेंडम)",

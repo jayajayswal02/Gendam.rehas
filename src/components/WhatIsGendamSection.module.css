@@ -1,288 +1,485 @@
+/* Colors come only from global.css tokens. */
 .section {
-  padding-block: 1.5rem 2rem;
-  color: var(--text-primary);
-  background: radial-gradient(
-    circle at 50% 12%,
-    var(--surface),
-    var(--secondary-light) 45%,
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  margin-top: clamp(2rem, 6vh, 4rem);
+  border-top: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  background: linear-gradient(
+    180deg,
+    var(--background),
+    var(--secondary-light) 60%,
     var(--primary-light)
   );
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
+
+.section > .content {
+  margin-block: 0; /* stops a global auto margin from floating the content */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.5rem, 2svh, 1.5rem);
+  width: 100%;
+  min-height: 0;
+  padding-block: clamp(0.5rem, 2svh, 1.5rem) clamp(3.75rem, 13svh, 8.75rem);
+}
+
+/* Background line art */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.free {
+  overflow: visible;
+}
+
+.batik {
+  fill: none;
+  stroke: color-mix(in srgb, var(--primary) 9%, transparent);
+  stroke-width: 1;
+}
+
+.cloud {
+  fill: none;
+  stroke: color-mix(in srgb, var(--primary) 24%, transparent);
+  stroke-width: 1.5;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+.firefly {
+  fill: var(--warning);
+  opacity: 0;
+  animation: glimmer 5s ease-in-out infinite;
+}
+
+.firefly:nth-of-type(2n) {
+  animation-duration: 6.5s;
+  animation-delay: 1.7s;
+}
+.firefly:nth-of-type(3n) {
+  animation-duration: 8s;
+  animation-delay: 3.1s;
+}
+
+/* Shared SVG paints */
 .plum {
   fill: var(--primary);
 }
 .gold {
   fill: var(--secondary);
+  stroke: var(--primary);
+  stroke-width: 1.5;
 }
 .goldLine {
   fill: none;
   stroke: var(--secondary);
-  stroke-width: 2.5;
+  stroke-width: 3;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .plumLine {
   fill: none;
   stroke: var(--primary);
-  stroke-width: 2;
+  stroke-width: 3;
 }
-
-.lamps {
-  display: flex;
-  justify-content: space-between;
-}
-.lamp {
-  width: clamp(56px, 8vw, 100px);
-}
-.swing {
-  transform-origin: 0 2px;
-  animation: swing 4s ease-in-out infinite alternate;
-}
-.lamp:nth-child(2) .swing {
-  animation-delay: -4s;
-}
-.glow {
-  fill: color-mix(in srgb, var(--secondary) 35%, transparent);
-  animation: pulse 3s ease-in-out infinite;
-}
-
-.header {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  align-items: center;
-  text-align: center;
-}
-.gunungan {
-  grid-row: 2;
-  width: min(100%, 8rem);
-  height: auto;
-  justify-self: center;
-}
-.sway {
-  transform-origin: 100px 318px;
-  animation: swing 6s ease-in-out infinite alternate;
-}
-.heading {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 18rem;
-}
-.mandala {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.35;
-  fill: none;
-  stroke: var(--secondary);
-  stroke-width: 1;
-  animation: spin 90s linear infinite;
-}
-.eyebrow {
-  margin: 0 0 0.5rem;
-  color: var(--primary);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.heading h2 {
-  margin: 0;
-  color: var(--primary-dark);
-  font-family: var(--font-serif);
-  font-size: clamp(2.1rem, 1.3rem + 3vw, 3.75rem);
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-.answer {
-  max-width: 52rem;
-  margin: 2rem auto;
-  padding: 1.75rem;
-  border: 2px solid var(--secondary);
-  border-radius: var(--radius-lg);
-  outline: 1px solid var(--secondary);
-  outline-offset: 6px;
-  background: var(--primary-dark);
-  color: var(--surface);
-  text-align: center;
-  box-shadow: var(--shadow-lg);
-}
-.answer p {
-  margin: 0.25rem 0;
-}
-.answerLabel {
-  color: var(--secondary);
-  font-weight: 700;
-}
-.answerText {
-  font-family: var(--font-serif);
-  font-size: clamp(1.3rem, 1rem + 1.2vw, 1.9rem);
-  line-height: 1.4;
-}
-.small {
-  font-size: 0.8rem;
-}
-
-.story {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
-  margin-block: 3rem;
-  line-height: 1.8;
-}
-.figure {
-  min-width: 0;
-  margin: 0;
-  text-align: center;
-}
-.figure img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.text {
-  min-width: 0;
-}
-
-.explorer {
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-md);
-}
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0.75rem;
-}
-.tabs button {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--background);
-  color: var(--primary);
-  font: 600 0.95rem var(--font-sans);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    transform 0.25s,
-    background-color 0.25s;
-}
-.tabs button:hover {
-  transform: translateY(-3px);
-}
-.tabs button:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-}
-.tabs button[aria-pressed="true"] {
-  background: var(--primary);
-  color: var(--surface);
-}
-.tabs svg {
-  flex-shrink: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-}
-.panel {
-  padding: 1.5rem 0.75rem 0.5rem;
-  text-align: center;
-  line-height: 1.8;
-  animation: appear 0.4s ease-out;
-}
-.panel h3 {
-  margin: 0 0 0.5rem;
-  color: var(--primary);
-  font-family: var(--font-serif);
-  font-size: 1.4rem;
-}
-.panel p {
-  max-width: 45rem;
-  margin: 0 auto;
-}
-
-.scene {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  gap: clamp(0.5rem, 4vw, 3rem);
-  align-items: end;
-  max-width: 56rem;
-  margin: 3rem auto 0;
-}
-.gong,
-.gate {
-  width: 100%;
-  height: auto;
-}
-.frameWood {
+.woodLine {
   fill: none;
   stroke: var(--primary-dark);
   stroke-width: 5;
   stroke-linecap: round;
 }
-.petal {
-  fill: var(--secondary);
-  stroke: var(--surface);
+
+.glow {
+  fill: color-mix(in srgb, var(--warning) 25%, transparent);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+/* Main area: stacked on phones */
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.figure {
+  display: flex;
+  flex: 0 1 26svh;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+}
+
+.art {
+  flex: 1;
+  width: 100%;
+  min-height: 0; /* the viewBox scales the whole drawing, so nothing is cropped */
+}
+
+.figure figcaption {
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 9;
+  transform-origin: 200px 130px;
+  animation: spin 60s linear infinite;
+}
+
+.ring:nth-of-type(3) {
+  animation-direction: reverse;
+}
+.hill {
+  fill: var(--primary-light);
+  stroke: var(--primary);
   stroke-width: 1.5;
 }
+.leaf {
+  fill: var(--primary);
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+}
+.rise {
+  animation: rise 5s ease-in-out infinite alternate;
+}
+
+.sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 6s ease-in-out infinite alternate;
+}
+
+/* Tabs and panel */
+.explorer {
+  justify-content: center;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tabs button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.tabs button svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--primary);
+}
+
+/* Phones: only the selected tab shows its label; the others stay readable to screen readers */
+.tabs span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tabs button[aria-selected="true"] {
+  flex: 1;
+  border-color: var(--secondary);
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.tabs button[aria-selected="true"] span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+}
+.tabs button[aria-selected="true"] svg {
+  color: var(--secondary);
+}
+.tabs button {
+  flex: 0 0 auto;
+  position: relative;
+}
+
+.tabs button:focus-visible,
+.panel:focus-visible {
+  outline: 3px solid var(--info);
+  outline-offset: -3px;
+}
+
+.panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(0.875rem, 2.5svh, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: var(--shadow-md);
+  font-size: clamp(0.9rem, 2.1svh, 1.1rem);
+  line-height: 1.65;
+  animation: appear 0.5s ease;
+}
+
+.panel h3 {
+  margin: 0 0 0.5rem;
+  color: var(--primary);
+  font-family: var(--font-serif);
+  font-size: 1.3em;
+}
+
+.panel p {
+  margin: 0 0 0.75em;
+}
+.panel p:last-child {
+  margin-bottom: 0;
+}
+.panel strong {
+  color: var(--primary);
+}
+
+.panel .answerText {
+  color: var(--primary-dark);
+  font-family: var(--font-serif);
+  font-size: 1.15em;
+}
+
+.panel .note {
+  color: var(--text-secondary);
+  font-size: 0.85em;
+}
+
+/* Bottom background: takes no layout space */
+.ground {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+
+.scene {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(1rem, 12vw, 12rem);
+  height: clamp(44px, 10svh, 108px);
+}
+
+.gong,
+.gate {
+  width: auto;
+  height: 100%;
+  overflow: visible;
+}
+
+.gong {
+  height: 80%;
+}
+
+.disc,
+.ripple,
+.bloom {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ripple {
+  fill: none;
+  stroke: var(--secondary);
+  stroke-width: 2;
+  animation: ripple 3.5s ease-out infinite;
+}
+
+.gong:last-child .ripple {
+  animation-delay: 1.75s;
+}
+
+.bloom {
+  transform-origin: 50% 100%;
+  animation: bloom 4s ease-in-out infinite alternate;
+}
+
 .water {
   display: block;
   width: 100%;
-  height: 2.5rem;
+  height: clamp(16px, 3svh, 32px);
   fill: none;
-  stroke: var(--primary);
-  stroke-width: 2;
-  opacity: 0.35;
+  stroke: color-mix(in srgb, var(--primary) 45%, transparent);
+  stroke-width: 1.5;
+  animation: drift 6s ease-in-out infinite alternate;
 }
 
-@media (min-width: 768px) {
-  .header {
-    grid-template-columns: 1fr 3fr 1fr;
-  }
-  .gunungan {
-    grid-row: 1;
-    width: min(100%, 14rem);
-  }
-  .heading {
-    grid-column: 2;
+/* Flower shower across the whole section */
+.celebration {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fall {
+  fill: var(--surface);
+  stroke: var(--secondary);
+  opacity: 0;
+  animation: fall 9s linear infinite;
+}
+
+.fall circle {
+  fill: var(--warning);
+}
+.flutter {
+  animation: flutter 2.6s ease-in-out infinite alternate;
+}
+
+.celebration > svg:nth-child(2n) .fall {
+  fill: var(--secondary-light);
+  animation-duration: 8.5s;
+  animation-delay: 1.8s;
+}
+.celebration > svg:nth-child(3n) .fall {
+  animation-duration: 6.2s;
+  animation-delay: 0.6s;
+}
+.celebration > svg:nth-child(4n) .fall {
+  animation-delay: 3.4s;
+}
+.celebration > svg:nth-child(5n) .fall {
+  animation-delay: 2.5s;
+}
+.celebration > svg:nth-child(3n) .flutter {
+  animation-duration: 3.4s;
+  animation-direction: alternate-reverse;
+}
+
+/* Hover only on devices that have a pointer */
+@media (hover: hover) {
+  .tabs button:hover {
+    transform: translateY(-3px);
   }
 }
+
+@media (min-width: 640px) {
+  .tabs button {
+    flex: 1 1 0;
+    flex-direction: column;
+  }
+  .tabs button[aria-selected="true"] {
+    flex: 1 1 0;
+  }
+  .tabs span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
+/* Laptop and desktop: illustration beside the content */
 @media (min-width: 1024px) {
-  .story {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    gap: 4rem;
+  .main {
+    flex-direction: row;
+    align-items: center;
+    gap: 3rem;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .section * {
-    animation: none !important;
-    transition: none !important;
+  .figure {
+    flex: 1;
+    height: 100%;
+  }
+  .explorer {
+    height: 100%;
   }
 }
 
-@keyframes swing {
+/* Short phones: give the room to the text */
+@media (max-width: 1023px) and (max-height: 700px) {
+  .figure {
+    display: none;
+  }
+}
+
+/* Landscape phones: one screen is too small, so let the section grow */
+@media (max-height: 500px) {
+  .section {
+    height: auto;
+    min-height: 100svh;
+  }
+  .panel {
+    overflow: visible;
+  }
+}
+
+@keyframes drift {
   from {
-    transform: rotate(-4deg);
+    transform: translateX(-10px);
   }
   to {
-    transform: rotate(4deg);
+    transform: translateX(10px);
   }
 }
-@keyframes pulse {
+@keyframes glimmer {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
   50% {
-    opacity: 0.4;
+    opacity: 0.85;
+    transform: translateY(-10px);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
   }
 }
 @keyframes spin {
@@ -290,9 +487,78 @@
     transform: rotate(360deg);
   }
 }
+@keyframes rise {
+  from {
+    transform: translateY(3px);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
 @keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
+  }
+}
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(14px, 45svh);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-8px, 90svh);
+  }
+}
+@keyframes flutter {
+  from {
+    transform: rotate(-35deg) scale(1);
+  }
+  to {
+    transform: rotate(45deg) scale(0.75, 1);
+  }
+}
+@keyframes ripple {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes bloom {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section *,
+  .section *::before,
+  .section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .celebration {
+    display: none;
+  }
+  .firefly {
+    opacity: 0.6;
   }
 }

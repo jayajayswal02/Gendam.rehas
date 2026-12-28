@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import { SectionHeading } from "./SectionHeading";
 
 export function FaqSection() {
   const { t } = useLanguage();
@@ -15,15 +16,12 @@ export function FaqSection() {
       className="py-20 sm:py-24 bg-[var(--surface)] border-y border-[var(--border)]"
     >
       <div className="site-container max-w-4xl">
-        <div className="text-center mb-12">
-          <div className="ornate-divider text-xs uppercase tracking-[0.18em] font-semibold text-[var(--primary)] mb-4">
-            {t.faq.eyebrow}
-          </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--primary)] mb-4">
-            {t.faq.heading}
-          </h2>
-          <p className="text-[var(--text-secondary)] text-base">{t.faq.lead}</p>
-        </div>
+        <SectionHeading
+          eyebrow={t.faq.eyebrow}
+          title={t.faq.heading}
+          description={t.faq.lead}
+          className="mb-12"
+        />
 
         <div className="space-y-3.5">
           {t.faq.items.map((faq, idx) => {
