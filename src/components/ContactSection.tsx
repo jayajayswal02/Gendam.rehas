@@ -20,10 +20,11 @@ import {
 } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import { SectionHeading } from "./SectionHeading";
+import { SITE_EMAIL } from "@/lib/site-contact";
 import styles from "./ContactSection.module.css";
 
 const SITE = "https://gendam.rehas.in/";
-const EMAIL = "info@gendamtraditions.com";
+const EMAIL = SITE_EMAIL;
 const CODES = [
   ["IN", "+91"],
   ["ID", "+62"],

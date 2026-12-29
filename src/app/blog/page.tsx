@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { BlogIndexView } from "@/components/BlogIndexView";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { getPublishedBlogs } from "@/lib/blog";
 
 export const metadata: Metadata = {
@@ -16,5 +17,12 @@ export default async function BlogPage() {
   const cookieStore = await cookies();
   const language = headerStore.get("x-gendam-lang") ?? cookieStore.get("gendam-lang")?.value;
   const articles = await getPublishedBlogs(language === "hi" ? "hi" : "en");
-  return <BlogIndexView articles={articles} />;
+  return (
+    <main>
+      <PageBreadcrumb
+        items={[{ label: "Articles", labelHi: "लेख" }]}
+      />
+      <BlogIndexView articles={articles} />
+    </main>
+  );
 }

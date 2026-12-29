@@ -98,12 +98,12 @@ export default function ContactSettingsPage() {
       <form className={styles.form} onSubmit={save}>
         <section className={styles.card}>
           <div className={styles.cardHeader}>
-            <h2>WhatsApp contact</h2>
-            <p>Set the number and message used by the floating WhatsApp button.</p>
+            <h2>Phone / WhatsApp contact</h2>
+            <p>Set the public phone number and WhatsApp message.</p>
           </div>
           <div className={styles.cardBody}>
             <label className={styles.field} htmlFor="contact-whatsapp-number">
-              <span>International phone number</span>
+              <span>International phone / WhatsApp number</span>
               <input
                 id="contact-whatsapp-number"
                 type="tel"

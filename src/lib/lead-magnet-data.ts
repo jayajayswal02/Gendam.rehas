@@ -4,6 +4,10 @@ import {
   contactSettingsDefaults,
   type ContactSettings,
 } from "@/lib/lead-magnet";
+import { SITE_EMAIL, SITE_PHONE_LINK } from "@/lib/site-contact";
+
+const LEGACY_EMAIL = "info@gendamtraditions.com";
+const LEGACY_PHONE = "+919865456789";
 
 export async function getContactSettings(db: Pool): Promise<ContactSettings> {
   const row = (
@@ -32,8 +36,16 @@ export async function getContactSettings(db: Pool): Promise<ContactSettings> {
   }
 
   return {
-    whatsappNumber: String(row.whatsapp_number || ""),
-    email: String(row.email || ""),
+    whatsappNumber:
+      String(row.whatsapp_number || "") === LEGACY_PHONE ||
+      !String(row.whatsapp_number || "").trim()
+        ? SITE_PHONE_LINK
+        : String(row.whatsapp_number || ""),
+    email:
+      String(row.email || "") === LEGACY_EMAIL ||
+      !String(row.email || "").trim()
+        ? SITE_EMAIL
+        : String(row.email || ""),
     whatsappMessage: String(row.whatsapp_message || ""),
     whatsappEnabled: Boolean(row.whatsapp_enabled),
     emailEnabled: Boolean(row.email_enabled),

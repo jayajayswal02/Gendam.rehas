@@ -7,6 +7,21 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Globe, Menu, X } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { useLanguage, type Language } from "./LanguageProvider";
+import {
+  SITE_EMAIL,
+  SITE_PHONE_DISPLAY,
+  SITE_PHONE_LINK,
+} from "@/lib/site-contact";
+
+interface PublicContactSettings {
+  email?: string;
+  whatsappNumber?: string;
+}
+
+const formatPhone = (value: string) => {
+  const match = value.match(/^\+91(\d{10})$/);
+  return match ? `+91 ${match[1]}` : value;
+};
 
 export function Navbar() {
   const pathname = usePathname();
@@ -15,44 +30,54 @@ export function Navbar() {
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
+  const [contact, setContact] = useState<PublicContactSettings | null>(null);
 
   const navLinks = [
     { label: t.nav.home, href: "/", sectionId: "home" },
     { label: t.nav.whatIsGendam, href: "/what-is-gendam", sectionId: "what-is-gendam" },
     { label: t.nav.howItWorks, href: "/how-it-works", sectionId: "how-it-works" },
-    { label: t.nav.types, href: "/types", sectionId: "types" },
-    { label: t.nav.claims, href: "/claims", sectionId: "powers" },
-    { label: t.nav.comparison, href: "/comparison", sectionId: "comparison" },
-    { label: t.nav.psychology, href: "/psychology", sectionId: "science" },
     { label: t.nav.articles, href: "/blog", sectionId: "blog" },
+    {
+      label: lang === "hi" ? "संपर्क" : "Contact",
+      href: "/contact",
+      sectionId: "contact",
+    },
   ];
 
   useEffect(() => {
-    const isHome = pathname === "/" || pathname === "/en" || pathname === "/hi";
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
-      if (isHome) {
-        const offsets = navLinks
-          .filter((item) => item.href.startsWith("/#"))
-          .map((item) => {
-            const el = document.getElementById(item.sectionId);
-            if (!el) return { id: item.sectionId, top: Infinity };
-            return { id: item.sectionId, top: Math.abs(el.getBoundingClientRect().top - 120) };
-          });
-        offsets.sort((a, b) => a.top - b.top);
-        if (offsets[0]) setActiveSection(offsets[0].id);
-      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    fetch("/api/lead-magnet/config", { cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Unable to load contact settings.");
+        return response.json();
+      })
+      .then((data: { settings?: PublicContactSettings }) =>
+        setContact({
+          email: data.settings?.email?.trim() || SITE_EMAIL,
+          whatsappNumber:
+            data.settings?.whatsappNumber?.trim() || SITE_PHONE_LINK,
+        }),
+      )
+      .catch((error: unknown) => {
+        console.error("Unable to load navbar contact settings.", error);
+        setContact({
+          email: SITE_EMAIL,
+          whatsappNumber: SITE_PHONE_LINK,
+        });
+      });
+  }, []);
 
   const isLinkActive = (item: (typeof navLinks)[number]) => {
     if (item.href === "/") {
@@ -81,6 +106,42 @@ export function Navbar() {
           : "bg-[var(--primary-dark)] border-b border-[var(--secondary)]/20"
       }`}
     >
+      <div className="border-b border-[var(--secondary)]/20 bg-[var(--primary-dark)]">
+        <div className="site-container py-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-white/80">
+          {contact ? (
+            <>
+              <a
+                href={`mailto:${contact.email || SITE_EMAIL}`}
+                className="hover:text-[var(--secondary-light)] transition-colors"
+              >
+                {contact.email || SITE_EMAIL}
+              </a>
+              <a
+                href={`tel:${contact.whatsappNumber || SITE_PHONE_LINK}`}
+                className="hover:text-[var(--secondary-light)] transition-colors"
+              >
+                {formatPhone(
+                  contact.whatsappNumber === SITE_PHONE_LINK
+                    ? SITE_PHONE_DISPLAY
+                    : contact.whatsappNumber || SITE_PHONE_DISPLAY,
+                )}
+              </a>
+            </>
+          ) : (
+            <>
+              <span
+                aria-label="Loading contact email"
+                className="block h-3 w-36 rounded-full bg-white/20 animate-pulse"
+              />
+              <span
+                aria-label="Loading contact phone"
+                className="block h-3 w-28 rounded-full bg-white/20 animate-pulse"
+              />
+            </>
+          )}
+        </div>
+      </div>
+
       <div className="site-container flex items-center justify-between h-[76px] gap-3">
         <Link href={lang === "hi" ? "/hi" : "/en"} className="flex items-center gap-3 shrink-0 group">
           <BrandMark className="w-10 h-10 transition-transform duration-500 group-hover:scale-105" />
@@ -226,14 +287,6 @@ export function Navbar() {
                   </Link>
                 );
               })}
-
-              <Link
-                href="/#contact"
-                onClick={() => setMobileOpen(false)}
-                className="mt-3 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[var(--secondary)] text-[var(--primary-dark)] text-[15px] font-semibold"
-              >
-                {t.nav.exploreContact}
-              </Link>
             </nav>
           </motion.div>
         )}

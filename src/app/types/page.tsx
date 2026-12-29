@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { TypesIndexView } from "@/components/TypesIndexView";
 
 export const metadata: Metadata = {
@@ -8,5 +9,12 @@ export const metadata: Metadata = {
 };
 
 export default function TypesIndexPage() {
-  return <TypesIndexView />;
+  return (
+    <main>
+      <PageBreadcrumb
+        items={[{ label: "Types of Gendam", labelHi: "गेंडम के प्रकार" }]}
+      />
+      <TypesIndexView />
+    </main>
+  );
 }

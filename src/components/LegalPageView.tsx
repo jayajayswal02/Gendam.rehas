@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useLanguage } from "./LanguageProvider";
+import { SITE_EMAIL } from "@/lib/site-contact";
 
 export function LegalPageView({ kind }: { kind: "privacy" | "terms" | "disclaimer" }) {
   const { t } = useLanguage();
@@ -42,10 +43,10 @@ export function LegalPageView({ kind }: { kind: "privacy" | "terms" | "disclaime
             <p>
               {t.legal.privacyContactPrefix}{" "}
               <a
-                href="mailto:info@gendamtraditions.com"
+                href={`mailto:${SITE_EMAIL}`}
                 className="text-[var(--primary)] font-medium underline"
               >
-                info@gendamtraditions.com
+                {SITE_EMAIL}
               </a>
               .
             </p>

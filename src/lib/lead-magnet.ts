@@ -5,6 +5,7 @@ import {
   type CountryCode,
 } from "libphonenumber-js/max";
 import { z } from "zod";
+import { SITE_EMAIL, SITE_PHONE_LINK } from "@/lib/site-contact";
 
 export const LEAD_STATUSES = [
   "NEW",
@@ -91,8 +92,8 @@ export interface ContactSettings {
 }
 
 export const contactSettingsDefaults: ContactSettings = {
-  whatsappNumber: "",
-  email: "info@gendamtraditions.com",
+  whatsappNumber: SITE_PHONE_LINK,
+  email: SITE_EMAIL,
   whatsappMessage: "",
   whatsappEnabled: false,
   emailEnabled: true,

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Mail, Globe2 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { useLanguage } from "./LanguageProvider";
+import { SITE_EMAIL } from "@/lib/site-contact";
 
 export function Footer() {
   const { lang, t } = useLanguage();
@@ -35,12 +36,16 @@ export function Footer() {
               {t.footer.exploreHeading}
             </h3>
             <ul className="space-y-2.5 text-sm text-white/75">
-              <li><Link href="/#what-is-gendam" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.whatIsGendam}</Link></li>
-              <li><Link href="/#how-it-works" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.howItWorks}</Link></li>
-              <li><Link href="/#powers" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.claims}</Link></li>
-              <li><Link href="/#comparison" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.comparison}</Link></li>
-              <li><Link href="/#science" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.psychology}</Link></li>
+              <li><Link href="/what-is-gendam" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.whatIsGendam}</Link></li>
+              <li><Link href="/how-it-works" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.howItWorks}</Link></li>
+              <li><Link href="/types" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.types}</Link></li>
+              <li><Link href="/claims" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.claims}</Link></li>
+              <li><Link href="/comparison" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.comparison}</Link></li>
+              <li><Link href="/psychology" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.psychology}</Link></li>
               <li><Link href="/blog" className="hover:text-[var(--secondary-light)] transition-colors">{t.nav.articles}</Link></li>
+              <li><Link href="/testimonials" className="hover:text-[var(--secondary-light)] transition-colors">{lang === "hi" ? "पाठक अनुभव" : "Testimonials"}</Link></li>
+              <li><Link href="/faq" className="hover:text-[var(--secondary-light)] transition-colors">FAQ</Link></li>
+              <li><Link href="/contact" className="hover:text-[var(--secondary-light)] transition-colors">{lang === "hi" ? "संपर्क" : "Contact"}</Link></li>
             </ul>
           </div>
 
@@ -69,8 +74,8 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-white/75">
               <li className="flex items-start gap-2.5">
                 <Mail className="w-4 h-4 text-[var(--secondary)] shrink-0 mt-0.5" />
-                <a href="mailto:info@gendamtraditions.com" className="hover:text-[var(--secondary-light)] transition-colors">
-                  info@gendamtraditions.com
+                <a href={`mailto:${SITE_EMAIL}`} className="hover:text-[var(--secondary-light)] transition-colors">
+                  {SITE_EMAIL}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
@@ -92,9 +97,6 @@ export function Footer() {
             </Link>
             <Link href="/disclaimer" className="hover:text-[var(--secondary-light)] transition-colors">
               {t.footer.disclaimer}
-            </Link>
-            <Link href="/admin/dashboard" className="hover:text-[var(--secondary-light)] transition-colors">
-              {lang === "hi" ? "प्रबंधन" : "Admin"}
             </Link>
           </div>
         </div>
