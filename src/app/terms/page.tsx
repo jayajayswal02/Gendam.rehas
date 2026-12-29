@@ -3,7 +3,7 @@ import { LegalPageView } from "@/components/LegalPageView";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
-  description: "Terms of use for GENDAM (Ilmu Gendam).",
+  description: "Terms of use for Rehas Gendam (Ilmu Gendam).",
 };
 
 export default function TermsPage() {

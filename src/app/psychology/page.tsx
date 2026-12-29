@@ -4,7 +4,7 @@ import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { SciencePsychologySection } from "@/components/SciencePsychologySection";
 
 export const metadata: Metadata = {
-  title: "Science & Psychology — GENDAM",
+  title: "Science & Psychology — Rehas Gendam",
   description:
     "The cognitive science, attentional framing, and psychology behind suggestion and social influence.",
 };

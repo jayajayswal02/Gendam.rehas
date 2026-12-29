@@ -2,8 +2,8 @@ import type { SiteContent } from "./en";
 
 export const HI_CONTENT: SiteContent = {
   meta: {
-    homeTitle: "गेंडम — इल्मु गेंडम के रहस्यों को जानें",
-    brandTitle: "गेंडम",
+    homeTitle: "Rehas Gendam — इल्मु गेंडम के रहस्यों को जानें",
+    brandTitle: "Rehas Gendam",
     brandSubtitle: "इल्मु गेंडम",
   },
   nav: {

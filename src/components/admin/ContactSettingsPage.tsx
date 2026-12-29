@@ -88,7 +88,7 @@ export default function ContactSettingsPage() {
   return (
     <div className={styles.page}>
       <header className={styles.pageHeader}>
-        <p className={styles.eyebrow}>GENDAM REHAS · ADMINISTRATION</p>
+        <p className={styles.eyebrow}>Rehas Gendam · ADMINISTRATION</p>
         <h1>Contact Settings</h1>
         <p>Control visitor contact links and the lead enquiry popup.</p>
       </header>

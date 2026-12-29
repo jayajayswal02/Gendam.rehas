@@ -24,8 +24,8 @@ const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_U
 export const metadata: Metadata = {
   ...(configuredSiteUrl ? { metadataBase: new URL(configuredSiteUrl) } : {}),
   title: {
-    default: "GENDAM — Discover the Mysteries of Ilmu Gendam",
-    template: "%s | GENDAM — Ilmu Gendam",
+    default: "Rehas Gendam — Discover the Mysteries of Ilmu Gendam",
+    template: "%s | Rehas Gendam — Ilmu Gendam",
   },
   description:
     "Explore traditional Indonesian mysticism, Javanese spiritual traditions, and the modern psychology of suggestion surrounding Gendam (Ilmu Gendam).",
@@ -41,12 +41,12 @@ export const metadata: Metadata = {
     "Psychology and Suggestion",
   ],
   openGraph: {
-    title: "GENDAM — Discover the Mysteries of Ilmu Gendam",
+    title: "Rehas Gendam — Discover the Mysteries of Ilmu Gendam",
     description:
       "Explore Traditional Indonesian Mysticism, Spiritual Beliefs and Psychological Influence — available in English and Hindi.",
     type: "website",
     locale: "en_US",
-    siteName: "GENDAM",
+    siteName: "Rehas Gendam",
   },
 };
 
@@ -64,7 +64,7 @@ export default async function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "GENDAM — Ilmu Gendam",
+    name: "Rehas Gendam — Ilmu Gendam",
     inLanguage: ["en", "hi"],
     description:
       "Educational resource exploring Gendam (Ilmu Gendam), traditional Indonesian mysticism, Javanese spiritual beliefs, and the modern psychology of suggestion.",

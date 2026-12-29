@@ -284,7 +284,7 @@ export default function LeadManagementPage() {
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <div>
-          <p className={styles.eyebrow}>GENDAM REHAS · ADMINISTRATION</p>
+          <p className={styles.eyebrow}>Rehas Gendam · ADMINISTRATION</p>
           <h1>Lead Magnet</h1>
           <p>Review enquiries and track each lead through your follow-up process.</p>
         </div>

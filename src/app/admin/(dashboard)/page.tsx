@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Activity,
@@ -12,18 +13,6 @@ import {
   Users,
 } from "lucide-react";
 import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
   Badge,
   Button,
   Card,
@@ -34,6 +23,15 @@ import {
   Skeleton,
 } from "@/components/admin/ui/primitives";
 import { formatRelativeTime } from "@/lib/utils";
+
+const DashboardCharts = dynamic(() => import("./DashboardCharts"), {
+  loading: () => (
+    <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <Skeleton className="h-80 xl:col-span-2 rounded-2xl" />
+      <Skeleton className="h-80 rounded-2xl" />
+    </div>
+  ),
+});
 
 interface OverviewResponse {
   stats: {
@@ -68,8 +66,6 @@ interface OverviewResponse {
   trafficSources: { name: string; value: number }[];
 }
 
-const PIE_COLORS = ["#3B075B", "#64108A", "#D9AD55", "#9B5DE5"];
-
 export default function AdminDashboardPage() {
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -89,7 +85,14 @@ export default function AdminDashboardPage() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#3B075B] font-sans tracking-tight">
+            Dashboard Overview
+          </h1>
+          <p className="text-sm text-[#6C5F78] mt-1">
+            Monitor bilingual content, registered users, visitor traffic, and admin activity.
+          </p>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-32 rounded-2xl" />
@@ -196,107 +199,11 @@ export default function AdminDashboardPage() {
         })}
       </div>
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <Card className="xl:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <div>
-              <CardTitle>Website Traffic (Last 14 Days)</CardTitle>
-              <CardDescription>Daily English and Hindi page view trends</CardDescription>
-            </div>
-            <Link href="/admin/analytics">
-              <Button variant="ghost" size="sm">
-                Full Analytics
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Button>
-            </Link>
-          </CardHeader>
-          <CardContent className="h-[290px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.trafficChart} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="gmVisitorsGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#64108A" stopOpacity={0.38} />
-                    <stop offset="95%" stopColor="#3B075B" stopOpacity={0.02} />
-                  </linearGradient>
-                  <linearGradient id="gmGoldGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#D9AD55" stopOpacity={0.42} />
-                    <stop offset="95%" stopColor="#D9AD55" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EFEAF5" />
-                <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#6C5F78" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#6C5F78" }} />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: 12,
-                    borderColor: "#E5DDEE",
-                    fontSize: 12,
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="visitors"
-                  name="Total Visitors"
-                  stroke="#3B075B"
-                  strokeWidth={2.2}
-                  fill="url(#gmVisitorsGrad)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="hi"
-                  name="Hindi Views"
-                  stroke="#D9AD55"
-                  strokeWidth={2}
-                  fill="url(#gmGoldGrad)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Traffic Sources</CardTitle>
-            <CardDescription>Breakdown of visitor acquisition</CardDescription>
-          </CardHeader>
-          <CardContent className="h-[290px] flex flex-col justify-between">
-            <div className="h-[190px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={data.trafficSources}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={48}
-                    outerRadius={76}
-                    paddingAngle={3}
-                  >
-                    {data.trafficSources.map((_, idx) => (
-                      <Cell key={idx} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={{ borderRadius: 10, borderColor: "#E5DDEE", fontSize: 12 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#EFEAF5]">
-              {data.trafficSources.map((src, idx) => (
-                <div key={src.name} className="flex items-center justify-between text-xs px-1">
-                  <span className="flex items-center gap-1.5 text-[#21152B] truncate">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
-                    />
-                    <span className="truncate">{src.name}</span>
-                  </span>
-                  <span className="font-semibold text-[#3B075B]">{src.value}</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Charts load separately so the dashboard shell responds immediately. */}
+      <DashboardCharts
+        trafficChart={data.trafficChart}
+        trafficSources={data.trafficSources}
+      />
 
       {/* Activity Row */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

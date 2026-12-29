@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ToastProvider } from "@/components/admin/ui/ToastProvider";
 
 export const metadata: Metadata = {
-  title: "Admin Panel | GENDAM",
+  title: "Admin Panel | Rehas Gendam",
   robots: { index: false, follow: false },
 };
 

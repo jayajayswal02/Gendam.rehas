@@ -4,7 +4,7 @@ import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { WhatIsGendamSection } from "@/components/WhatIsGendamSection";
 
 export const metadata: Metadata = {
-  title: "What Is Gendam? — GENDAM",
+  title: "What Is Gendam? — Rehas Gendam",
   description:
     "Explore the meaning, cultural origins, and Javanese spiritual context of Ilmu Gendam.",
 };

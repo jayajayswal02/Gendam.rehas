@@ -3,7 +3,7 @@ import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 
 export const metadata: Metadata = {
-  title: "Testimonials — GENDAM",
+  title: "Testimonials — Rehas Gendam",
   description:
     "Reader and researcher perspectives on Ilmu Gendam, cultural history, psychology, and evidence.",
 };

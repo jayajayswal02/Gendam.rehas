@@ -220,8 +220,8 @@ export interface SiteContent {
 
 export const EN_CONTENT: SiteContent = {
   meta: {
-    homeTitle: "GENDAM — Discover the Mysteries of Ilmu Gendam",
-    brandTitle: "GENDAM",
+    homeTitle: "Rehas Gendam — Discover the Mysteries of Ilmu Gendam",
+    brandTitle: "Rehas Gendam",
     brandSubtitle: "Ilmu Gendam",
   },
   nav: {
@@ -239,7 +239,7 @@ export const EN_CONTENT: SiteContent = {
     switchLangAria: "Select language",
   },
   hero: {
-    badge: "GENDAM · Indonesian Mysticism & Psychology",
+    badge: "Rehas Gendam · Indonesian Mysticism & Psychology",
     headingStart: "Discover the Mysteries of",
     headingHighlight: "Ilmu Gendam",
     interpretationLabel: "Loose Conceptual Interpretation:",
@@ -622,7 +622,7 @@ export const EN_CONTENT: SiteContent = {
     eyebrow: "Knowledge Library",
     heading: "Articles on Gendam & Psychology",
     lead: "Balanced readings exploring Indonesian mysticism, Javanese spiritual traditions, Indian conceptual comparisons, and the psychology of suggestion.",
-    pageEyebrow: "GENDAM Knowledge Library",
+    pageEyebrow: "Rehas Gendam Knowledge Library",
     pageHeading: "Articles & Research Notes",
     pageLead:
       "Explore Indonesian cultural heritage, Javanese mystical beliefs, and evidence-based psychology of attention and suggestion.",
@@ -712,7 +712,7 @@ export const EN_CONTENT: SiteContent = {
       network: "Unable to send message right now. Please try again.",
     },
     successMessage:
-      "Thank you for contacting GENDAM (Ilmu Gendam). Your message has been received.",
+      "Thank you for contacting Rehas Gendam (Ilmu Gendam). Your message has been received.",
   },
   footer: {
     tagline: "Indonesian Mysticism, Spiritual Beliefs & Psychology",
@@ -722,7 +722,7 @@ export const EN_CONTENT: SiteContent = {
     typesHeading: "Types Overview",
     contactHeading: "Contact & Notes",
     focusNote: "Indonesian & Javanese Cultural Studies",
-    copyright: "GENDAM (Ilmu Gendam). Educational content only.",
+    copyright: "Rehas Gendam (Ilmu Gendam). Educational content only.",
     privacy: "Privacy Policy",
     terms: "Terms & Conditions",
     disclaimer: "Disclaimer",
@@ -733,13 +733,13 @@ export const EN_CONTENT: SiteContent = {
     lastUpdated: "Last updated: December 2026",
     privacyTitle: "Privacy Policy",
     privacyParagraphs: [
-      "When you submit the contact form on GENDAM (Ilmu Gendam), the details you voluntarily provide (such as your name, email address, topic, and message) are used strictly to review and respond to your enquiry.",
+      "When you submit the contact form on Rehas Gendam (Ilmu Gendam), the details you voluntarily provide (such as your name, email address, topic, and message) are used strictly to review and respond to your enquiry.",
     ],
     privacyContactPrefix:
       "We do not sell, rent, or trade visitor information. For privacy questions, contact",
     termsTitle: "Terms & Conditions",
     termsParagraphs: [
-      "GENDAM (Ilmu Gendam) provides strictly educational, cultural, and informational content exploring traditional Indonesian mysticism, Javanese spiritual beliefs, and modern psychology of suggestion.",
+      "Rehas Gendam (Ilmu Gendam) provides strictly educational, cultural, and informational content exploring traditional Indonesian mysticism, Javanese spiritual beliefs, and modern psychology of suggestion.",
       "We do not sell supernatural services, promise guaranteed results, or encourage coercive or manipulative influence over others.",
     ],
     disclaimerTitle: "Educational Disclaimer",

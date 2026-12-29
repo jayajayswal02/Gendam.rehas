@@ -4,9 +4,9 @@ import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { ContactSection } from "@/components/ContactSection";
 
 export const metadata: Metadata = {
-  title: "Contact — GENDAM",
+  title: "Contact — Rehas Gendam",
   description:
-    "Get in touch with the GENDAM research and editorial team for cultural inquiries, feedback, or questions.",
+    "Get in touch with the Rehas Gendam research and editorial team for cultural inquiries, feedback, or questions.",
 };
 
 export default function ContactPage() {

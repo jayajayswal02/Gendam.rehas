@@ -1,91 +1,61 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  BarChart3,
-  BookOpenText,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  FilePlus2,
-  FileText,
-  FolderTree,
-  Globe,
-  HelpCircle,
-  Image as ImageIcon,
-  Languages,
-  LayoutDashboard,
-  LogOut,
-  Mail,
-  Menu,
-  MessageSquareText,
-  SearchCheck,
-  Settings,
-  Tags,
-  UserCircle2,
-  Users,
-  X,
-} from "lucide-react";
-import { BrandMark } from "@/components/BrandMark";
+import { ExternalLink, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "./ui/ToastProvider";
+import { AdminSidebar, type AdminNavUser } from "./AdminSidebar";
+import styles from "./AdminShell.module.css";
 
-export interface AdminNavUser {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
+/* Line art: trataka candle, focus spiral, and a lotus celebration along the bottom. */
+function ShellArt() {
+  return (
+    <div className={styles.art} aria-hidden="true">
+      <svg className={styles.candle} viewBox="0 0 120 200" focusable="false">
+        <circle cx="60" cy="55" r="40" className={styles.halo} />
+        <circle cx="60" cy="55" r="40" className={styles.halo} />
+        <path className={styles.flame} d="M60 20C80 46 84 68 60 84C36 68 42 48 60 20Z" />
+        <path className={styles.flame} d="M60 50c10 13 10 24 0 30c-10-6-10-17 0-30z" />
+        <path d="M60 84v12M42 96h36v82H42zM42 108q9 14 14 0M28 178h64q-8 14-32 14t-32-14z" />
+      </svg>
+
+      <svg className={styles.focus} viewBox="0 0 120 120" focusable="false">
+        <path
+          className={styles.spiral}
+          d="M60 60a4 4 0 0 1 8 0a8 8 0 0 1-16 0a12 12 0 0 1 24 0a16 16 0 0 1-32 0a20 20 0 0 1 40 0a24 24 0 0 1-48 0a28 28 0 0 1 56 0a32 32 0 0 1-64 0a36 36 0 0 1 72 0a40 40 0 0 1-80 0"
+        />
+      </svg>
+
+      <svg
+        className={styles.celebration}
+        viewBox="0 0 600 140"
+        preserveAspectRatio="xMidYMax meet"
+        focusable="false"
+      >
+        <path d="M0 125Q75 105 150 125T300 125T450 125T600 125" className={styles.wave} />
+        <path d="M0 133Q75 115 150 133T300 133T450 133T600 133" className={styles.wave} />
+        <g className={styles.lotus}>
+          <path d="M300 122C278 98 282 68 300 46C318 68 322 98 300 122Z" />
+          <path d="M300 122C270 114 254 94 254 68C280 74 298 96 300 122ZM300 122C330 114 346 94 346 68C320 74 302 96 300 122Z" />
+          <path d="M300 122C265 132 236 118 222 96C252 88 286 100 300 122ZM300 122C335 132 364 118 378 96C348 88 314 100 300 122Z" />
+        </g>
+        <g>
+          <path d="M60 95q8 8 0 17q-8-9 0-17z" className={styles.petal} />
+          <path d="M130 80l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" className={styles.petal} />
+          <circle cx="195" cy="105" r="3" className={styles.petal} />
+          <path d="M245 70q8 8 0 17q-8-9 0-17z" className={styles.petal} />
+          <circle cx="300" cy="35" r="3" className={styles.petal} />
+          <path d="M360 62l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" className={styles.petal} />
+          <path d="M420 98q8 8 0 17q-8-9 0-17z" className={styles.petal} />
+          <circle cx="480" cy="85" r="3" className={styles.petal} />
+          <path d="M545 82l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" className={styles.petal} />
+        </g>
+      </svg>
+    </div>
+  );
 }
-
-const NAV_GROUPS = [
-  {
-    label: "Overview",
-    items: [
-      { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-      { label: "Website Analytics", href: "/admin/analytics", icon: BarChart3 },
-    ],
-  },
-  {
-    label: "Blog",
-    items: [
-      { label: "All Blogs", href: "/admin/blogs", icon: BookOpenText },
-      { label: "Create New Blog", href: "/admin/blogs/new", icon: FilePlus2 },
-      { label: "Categories", href: "/admin/blogs/categories", icon: FolderTree },
-      { label: "Tags", href: "/admin/blogs/tags", icon: Tags },
-      { label: "Comments", href: "/admin/blogs/comments", icon: MessageSquareText },
-    ],
-  },
-  {
-    label: "Content & Media",
-    items: [
-      { label: "Content Management", href: "/admin/content", icon: FileText },
-      { label: "English Content", href: "/admin/content/english", icon: Globe },
-      { label: "Hindi Content", href: "/admin/content/hindi", icon: Languages },
-      { label: "Categories Management", href: "/admin/categories", icon: FolderTree },
-      { label: "Media Library", href: "/admin/media", icon: ImageIcon },
-    ],
-  },
-  {
-    label: "Management",
-    items: [
-      { label: "User Management", href: "/admin/users", icon: Users },
-      { label: "Contact Messages", href: "/admin/messages", icon: Mail },
-      { label: "Lead Magnet", href: "/admin/leads", icon: Users },
-      { label: "Contact Settings", href: "/admin/contact-settings", icon: Settings },
-      { label: "FAQ Management", href: "/admin/faq", icon: HelpCircle },
-      { label: "SEO Management", href: "/admin/seo", icon: SearchCheck },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { label: "Admin Profile", href: "/admin/profile", icon: UserCircle2 },
-      { label: "Settings", href: "/admin/settings", icon: Settings },
-    ],
-  },
-];
 
 export function AdminShell({
   user,
@@ -96,240 +66,119 @@ export function AdminShell({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const drawerRef = useRef<HTMLDialogElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [activeSection, setActiveSection] = useState(() => {
-    if (typeof document === "undefined") return "/admin/dashboard";
-    return document.cookie
-      .split("; ")
-      .find((item) => item.startsWith("gendam-admin-section="))
-      ?.split("=")[1]
-      ? decodeURIComponent(
-          document.cookie
-            .split("; ")
-            .find((item) => item.startsWith("gendam-admin-section="))!
-            .split("=")[1]
-        )
-      : "/admin/dashboard";
-  });
 
-  const isActive = (href: string) => {
-    return activeSection === href || activeSection.startsWith(`${href}/`);
-  };
+  /* The native dialog traps focus and closes on Escape. */
+  useEffect(() => {
+    const drawer = drawerRef.current;
+    if (!mobileOpen || !drawer) return;
 
-  const navigateToSection = (href: string) => {
-    document.cookie = `gendam-admin-section=${encodeURIComponent(href)}; path=/; max-age=86400; samesite=lax`;
-    setActiveSection(href);
-    setMobileOpen(false);
-    router.push(href);
-  };
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileOpen(false);
+    };
+
+    drawer.showModal();
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      drawer.close();
+    };
+  }, [mobileOpen]);
 
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await fetch("/api/admin/auth/logout", { method: "POST" });
+      const response = await fetch("/api/admin/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Logout failed");
       document.cookie = "gendam-admin-section=; path=/; max-age=0";
       toast("Signed out safely.", "info");
       router.push("/admin/login");
       router.refresh();
+    } catch {
+      setMobileOpen(false);
+      toast("Could not sign out. Please try again.", "error");
     } finally {
       setLoggingOut(false);
     }
   };
 
-  const SidebarContent = ({ isMobile = false }: { isMobile?: boolean }) => (
-    <div className="flex flex-col h-full text-white">
-      {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
-        <Link
-          href="/dashboard"
-          className="flex items-center gap-2.5 overflow-hidden"
-          onClick={(event) => {
-            event.preventDefault();
-            navigateToSection("/admin/dashboard");
-          }}
-        >
-          <BrandMark className="w-8 h-8 shrink-0" />
-          {(!collapsed || isMobile) && (
-            <div className="leading-tight">
-              <span className="font-semibold text-sm tracking-[0.08em] text-white block">
-                GENDAM
-              </span>
-              <span className="text-[10px] tracking-[0.18em] uppercase text-[#D9AD55] block">
-                Admin Suite
-              </span>
-            </div>
-          )}
-        </Link>
-
-        {isMobile ? (
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Close sidebar"
-            className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setCollapsed((p) => !p)}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="w-7 h-7 rounded-lg hover:bg-white/10 text-white/75 hover:text-[#D9AD55] flex items-center justify-center cursor-pointer shrink-0"
-          >
-            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
-        )}
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-4 space-y-5">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label}>
-            {(!collapsed || isMobile) && (
-              <p className="px-3 mb-2 text-[10px] uppercase tracking-[0.16em] text-[#D9AD55]/75 font-semibold">
-                {group.label}
-              </p>
-            )}
-            <ul className="space-y-1">
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active = isActive(item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href="/dashboard"
-                      onClick={(event) => {
-                        event.preventDefault();
-                        navigateToSection(item.href);
-                      }}
-                      title={collapsed && !isMobile ? item.label : undefined}
-                      className={cn(
-                        "flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all",
-                        collapsed && !isMobile && "justify-center px-2",
-                        active
-                          ? "bg-gradient-to-r from-[#64108A] to-[#64108A]/70 text-white shadow-sm ring-1 ring-[#D9AD55]/50"
-                          : "text-white/75 hover:text-white hover:bg-white/10"
-                      )}
-                    >
-                      <Icon
-                        className={cn(
-                          "w-[18px] h-[18px] shrink-0",
-                          active ? "text-[#D9AD55]" : "text-white/65"
-                        )}
-                      />
-                      {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </nav>
-
-      {/* Footer Logout */}
-      <div className="p-2.5 border-t border-white/10 shrink-0">
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          title={collapsed && !isMobile ? "Logout" : undefined}
-          className={cn(
-            "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-white/80 hover:text-white hover:bg-red-500/20 transition-colors cursor-pointer",
-            collapsed && !isMobile && "justify-center px-2"
-          )}
-        >
-          <LogOut className="w-[18px] h-[18px] shrink-0 text-[#D9AD55]" />
-          {(!collapsed || isMobile) && <span>{loggingOut ? "Signing out..." : "Logout"}</span>}
-        </button>
-      </div>
-    </div>
-  );
+  const sidebarProps = {
+    collapsed,
+    loggingOut,
+    onClose: () => setMobileOpen(false),
+    onLogout: handleLogout,
+    onToggleCollapse: () => setCollapsed((value) => !value),
+  };
 
   return (
-    <div className="min-h-screen bg-[#F8F5FC] text-[#21152B] flex">
-      {/* Desktop Fixed Collapsible Sidebar */}
-      <aside
-        className={cn(
-          "hidden lg:block shrink-0 bg-gradient-to-b from-[#3B075B] via-[#340650] to-[#26043A] border-r border-[#D9AD55]/20 transition-all duration-200 sticky top-0 h-screen",
-          collapsed ? "w-[74px]" : "w-[260px]"
-        )}
-      >
-        <SidebarContent />
+    <div className={cn(styles.shell, collapsed && styles.collapsed)}>
+      <ShellArt />
+
+      <aside className={styles.aside}>
+        <AdminSidebar {...sidebarProps} />
       </aside>
 
-      {/* Mobile Slide-Out Drawer */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden bg-[#21152B]/60 backdrop-blur-[2px]"
-          onClick={() => setMobileOpen(false)}
-        >
-          <aside
-            className="w-[270px] max-w-[85vw] h-full bg-gradient-to-b from-[#3B075B] to-[#26043A] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <SidebarContent isMobile />
-          </aside>
-        </div>
-      )}
+      <dialog
+        ref={drawerRef}
+        className={styles.drawer}
+        aria-label="Admin navigation"
+        onClose={(event) => {
+          if (!event.currentTarget.open) setMobileOpen(false);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setMobileOpen(false);
+        }}
+      >
+        {mobileOpen && (
+          <div className={styles.panel}>
+            <AdminSidebar {...sidebarProps} isMobile />
+          </div>
+        )}
+      </dialog>
 
-      {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Header */}
-        <header className="h-16 bg-white/90 backdrop-blur-md border-b border-[#E5DDEE] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className={styles.content}>
+        <header className={styles.header}>
+          <div className={styles.group}>
             <button
               type="button"
+              className={styles.menu}
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation drawer"
-              className="lg:hidden w-9 h-9 rounded-lg border border-[#E5DDEE] text-[#3B075B] hover:bg-[#F8F5FC] flex items-center justify-center cursor-pointer"
+              aria-haspopup="dialog"
+              aria-expanded={mobileOpen}
             >
-              <Menu className="w-5 h-5" />
+              <Menu aria-hidden="true" />
             </button>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#64108A] uppercase tracking-wider truncate">
-                GENDAM Administration
-              </p>
-            </div>
+            <p className={styles.title}>Rehas Gendam administration</p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className={styles.group}>
             <Link
               href="/en"
               target="_blank"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5DDEE] bg-white text-xs font-medium text-[#3B075B] hover:border-[#D9AD55] transition-colors"
+              rel="noopener"
+              className={styles.live}
+              aria-label="View live site (opens in a new tab)"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-[#D9AD55]" />
-              View Live Site
+              <ExternalLink aria-hidden="true" />
+              <span>View live site</span>
             </Link>
 
-            <Link
-              href="/dashboard"
-              onClick={(event) => {
-                event.preventDefault();
-                navigateToSection("/admin/profile");
-              }}
-              className="flex items-center gap-2.5 pl-2 pr-3 py-1 rounded-full bg-[#F8F5FC] border border-[#E5DDEE] hover:border-[#64108A]/40 transition-colors"
-            >
-              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#3B075B] to-[#64108A] text-[#D9AD55] text-xs font-bold flex items-center justify-center shrink-0">
-                {user.name.charAt(0).toUpperCase()}
+            <Link href="/admin/profile" className={styles.profile} aria-label={`Profile of ${user.name}`}>
+              <span className={styles.avatar}>{user.name.charAt(0).toUpperCase()}</span>
+              <span className={styles.user}>
+                <strong>{user.name}</strong>
+                <small>{user.role}</small>
               </span>
-              <div className="hidden sm:block leading-tight text-left">
-                <span className="text-xs font-semibold text-[#21152B] block max-w-[130px] truncate">
-                  {user.name}
-                </span>
-                <span className="text-[10px] text-[#64108A] font-medium block">{user.role}</span>
-              </div>
             </Link>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1520px] w-full mx-auto">
-          {children}
-        </main>
+        <main className={styles.main}>{children}</main>
       </div>
     </div>
   );

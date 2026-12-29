@@ -140,7 +140,7 @@ export default function AdminLoginPage() {
             <BrandMark className="w-10 h-10" />
             <div>
               <h1 className="text-xl font-semibold tracking-[0.06em] font-sans text-white">
-                GENDAM
+                Rehas Gendam
               </h1>
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#D9AD55]">
                 Secure Admin Suite

@@ -4,7 +4,7 @@ import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { ComparisonSection } from "@/components/ComparisonSection";
 
 export const metadata: Metadata = {
-  title: "Comparison — GENDAM",
+  title: "Comparison — Rehas Gendam",
   description:
     "Compare traditional Ilmu Gendam folklore with modern hypnosis, NLP, and psychological suggestion.",
 };

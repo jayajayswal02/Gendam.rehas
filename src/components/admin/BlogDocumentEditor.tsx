@@ -583,7 +583,7 @@ export function BlogDocumentEditor({
       <section className={styles.shell}>
         <div className={styles.heading}>
           <div>
-            <p className={styles.eyebrow}>GENDAM · EDITORIAL STUDIO</p>
+            <p className={styles.eyebrow}>Rehas Gendam · EDITORIAL STUDIO</p>
             <h1>{recordId ? "Edit article" : "Create an article"}</h1>
             <p>Shape a thoughtful story, refine its search presence, then publish when it is ready.</p>
           </div>
@@ -748,7 +748,7 @@ export function BlogDocumentEditor({
           <section className={styles.panel}>
             <div className={styles.panelHeader}><div><p className={styles.eyebrow}>03 / PREVIEW</p><h2>A reader’s view</h2><p>Review the article before it goes live.</p></div><button type="button" className={styles.buttonSecondary} onClick={() => setStep("content")}><FileText size={15} /> Back to writing</button></div>
             <article className={styles.articlePreview}>
-              <div className={styles.previewMasthead}><span>GENDAM</span><span>Knowledge &amp; culture</span></div>
+              <div className={styles.previewMasthead}><span>Rehas Gendam</span><span>Knowledge &amp; culture</span></div>
               {visibleImage && <img className={styles.previewImage} src={visibleImage} alt={imageAlt || title || "Article featured image"} />}
               <div className={styles.previewContent}>
                 <div className={styles.previewMeta}><span>{categories.find((category) => String(category.id) === categoryId)?.[lang === "hi" ? "name_hi" : "name_en"] || "Article"}</span><span>{wordCount ? `${readingTime} min read` : ""}</span>{initial?.published_at && <time>{new Date(initial.published_at).toLocaleDateString()}</time>}</div>

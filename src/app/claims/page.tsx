@@ -4,7 +4,7 @@ import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { PractitionerClaimsSection } from "@/components/PractitionerClaimsSection";
 
 export const metadata: Metadata = {
-  title: "Practitioner Claims — GENDAM",
+  title: "Practitioner Claims — Rehas Gendam",
   description:
     "Examining traditional practitioner claims about Ilmu Gendam through cultural and critical perspectives.",
 };

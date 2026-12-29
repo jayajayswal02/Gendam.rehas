@@ -364,7 +364,7 @@ export default function PublicLeadExperience() {
           >
             <header className={styles.popupHeader}>
               <div>
-                <p className={styles.eyebrow}>GENDAM REHAS</p>
+                <p className={styles.eyebrow}>Rehas Gendam</p>
                 <h2 id="lead-title">{copy.title}</h2>
                 <p id="lead-description">{copy.description}</p>
               </div>

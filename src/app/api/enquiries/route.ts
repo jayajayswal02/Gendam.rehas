@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
       message:
         parsed.data.lang === "hi"
           ? "गेंडम (इल्मु गेंडम) से संपर्क करने के लिए धन्यवाद। आपका संदेश प्राप्त हो गया है।"
-          : "Thank you for contacting GENDAM (Ilmu Gendam). Your message has been received.",
+          : "Thank you for contacting Rehas Gendam (Ilmu Gendam). Your message has been received.",
       received: {
         type: parsed.data.type,
         name: parsed.data.name,

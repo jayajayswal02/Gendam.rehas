@@ -4,7 +4,7 @@ import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { HowItWorksSection } from "@/components/HowItWorksSection";
 
 export const metadata: Metadata = {
-  title: "How Gendam Works — GENDAM",
+  title: "How Gendam Works — Rehas Gendam",
   description:
     "Understand the mechanisms of attention, suggestion, and rapid rapport behind Ilmu Gendam.",
 };

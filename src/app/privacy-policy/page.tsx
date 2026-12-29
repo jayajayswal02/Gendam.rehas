@@ -3,7 +3,7 @@ import { LegalPageView } from "@/components/LegalPageView";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Privacy practices for GENDAM (Ilmu Gendam).",
+  description: "Privacy practices for Rehas Gendam (Ilmu Gendam).",
 };
 
 export default function PrivacyPolicyPage() {
