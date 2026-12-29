@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "website",
     },
     twitter: { card: "summary", title, description },
-    robots: { index: false, follow: false },
+    robots: { index: true, follow: true },
   };
 }
 
