@@ -421,10 +421,10 @@ export function PractitionerClaimsSection() {
                     <span className={styles.number}>{formatNum(i + 1)}</span>
                     <span className={styles.cardBody}>
                       <span className={styles.cardTitle}>{claim}</span>
-                      <span className={styles.badge}>
+                      {/* <span className={styles.badge}>
                         <AlertCircle aria-hidden="true" />
                         {t.claims.claimBadge}
-                      </span>
+                      </span> */}
                     </span>
                   </button>
                 </li>
