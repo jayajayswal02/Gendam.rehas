@@ -18,6 +18,7 @@ import {
   normalizeGoogleDriveImageUrl,
 } from "@/lib/image-url";
 import styles from "./BlogSection.module.css";
+import { BlogLikeButton } from "./BlogLikeButton";
 
 const SITE_URL = "https://gendam.rehas.in/";
 const SITE_NAME = "Rehas Gendam";
@@ -382,6 +383,12 @@ export function BlogSection({
                     )}
                     {a.authorName && <span>{a.authorName}</span>}
                   </p>
+                  <BlogLikeButton
+                    slug={a.slug}
+                    lang={a.lang}
+                    initialLikes={a.likeCount}
+                    compact
+                  />
                   <span className={styles.read} aria-hidden="true">
                     {t.blog.readShort}
                     <ArrowRight />

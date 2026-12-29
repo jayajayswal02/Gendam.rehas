@@ -25,6 +25,7 @@ export interface PublishedBlog {
   noIndex: boolean;
   visibility: "PUBLIC" | "PRIVATE" | "UNLISTED";
   views: number;
+  likeCount: number;
   scheduledAt: string | null;
   publishedAt: string | null;
   createdAt: string;
@@ -41,7 +42,9 @@ const publicArticleQuery = `
          c.seo_keywords, c.canonical_url, c.og_title, c.og_description,
          c.og_image, c.no_index, c.visibility, c.views, c.scheduled_at,
          c.published_at, c.created_at, c.updated_at, c.reading_time,
-         c.word_count, cat.name_en AS category_en, cat.name_hi AS category_hi
+         c.word_count,
+         (SELECT COUNT(*) FROM blog_likes bl WHERE bl.content_id = c.id) AS like_count,
+         cat.name_en AS category_en, cat.name_hi AS category_hi
   FROM contents c
   LEFT JOIN categories cat ON cat.id = c.category_id
   WHERE c.content_type = 'ARTICLE'
@@ -75,6 +78,7 @@ function mapArticle(row: Record<string, unknown>): PublishedBlog {
     noIndex: Boolean(row.no_index),
     visibility: row.visibility === "PRIVATE" || row.visibility === "UNLISTED" ? row.visibility : "PUBLIC",
     views: Number(row.views) || 0,
+    likeCount: Number(row.like_count) || 0,
     scheduledAt: row.scheduled_at ? String(row.scheduled_at) : null,
     publishedAt: row.published_at ? String(row.published_at) : null,
     createdAt: String(row.created_at || ""),

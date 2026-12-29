@@ -137,6 +137,15 @@ CREATE TABLE IF NOT EXISTS blog_comments (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS blog_likes (
+  content_id INTEGER NOT NULL REFERENCES contents(id) ON DELETE CASCADE,
+  liker_key TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (content_id, liker_key)
+);
+
+CREATE INDEX IF NOT EXISTS blog_likes_content_idx ON blog_likes (content_id);
+
 CREATE TABLE IF NOT EXISTS leads (
   id SERIAL PRIMARY KEY,
   full_name TEXT NOT NULL,

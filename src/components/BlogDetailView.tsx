@@ -20,6 +20,7 @@ import {
 } from "@/lib/image-url";
 import type { PublishedBlog } from "@/lib/blog";
 import styles from "./BlogDetailView.module.css";
+import { BlogLikeButton } from "./BlogLikeButton";
 
 const SITE_URL = "https://gendam.rehas.in";
 const SITE_NAME = "Rehas Gendam";
@@ -344,6 +345,11 @@ export function BlogDetailView({
                   {copied ? copy.copied : copy.share}
                 </span>
               </button>
+              <BlogLikeButton
+                slug={article.slug}
+                lang={article.lang}
+                initialLikes={article.likeCount}
+              />
             </div>
           </header>
 

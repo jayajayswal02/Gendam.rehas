@@ -88,6 +88,21 @@ async function initializeLeadSchema(pool: Pool): Promise<void> {
   for (const statement of statements) {
     await pool.query(statement);
   }
+
+}
+
+async function initializeBlogLikes(pool: Pool): Promise<void> {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS blog_likes (
+      content_id INTEGER NOT NULL REFERENCES contents(id) ON DELETE CASCADE,
+      liker_key TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (content_id, liker_key)
+    )
+  `);
+  await pool.query(
+    "CREATE INDEX IF NOT EXISTS blog_likes_content_idx ON blog_likes (content_id)"
+  );
 }
 
 export async function getDb(): Promise<Pool> {
@@ -102,6 +117,7 @@ export async function getDb(): Promise<Pool> {
     global.__gendamSchemaPromise = (async () => {
       await initializeContentMetadata(pool);
       await initializeLeadSchema(pool);
+      await initializeBlogLikes(pool);
     })().catch((error) => {
       global.__gendamSchemaPromise = undefined;
       throw error;
