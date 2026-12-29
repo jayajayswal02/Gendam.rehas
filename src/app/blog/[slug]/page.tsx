@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { BlogDetailView } from "@/components/BlogDetailView";
 import { getPublishedBlogBySlug, getPublishedBlogs } from "@/lib/blog";
+import { normalizeGoogleDriveImageUrl } from "@/lib/image-url";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,11 @@ export async function generateMetadata({
     metadata.openGraph = {
       title: article.ogTitle || article.seoTitle || article.title,
       description: article.ogDescription || article.seoDescription || article.excerpt,
-      images: article.ogImage ? [article.ogImage] : undefined,
+      images: article.ogImage
+        ? [normalizeGoogleDriveImageUrl(article.ogImage)]
+        : article.featuredImage
+          ? [normalizeGoogleDriveImageUrl(article.featuredImage)]
+          : undefined,
       type: "article",
     };
   }

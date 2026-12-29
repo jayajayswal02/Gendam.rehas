@@ -14,7 +14,7 @@ import {
   FolderTree,
   Globe,
   HelpCircle,
-  Image as ImageIcon,
+  HardDrive,
   Languages,
   Layers,
   LayoutDashboard,
@@ -78,7 +78,7 @@ const NAV_GROUPS = [
         href: "/admin/categories",
         icon: Layers,
       },
-      { label: "Media Library", href: "/admin/media", icon: ImageIcon },
+      { label: "Drive Storage", href: "/admin/media", icon: HardDrive },
     ],
   },
   {

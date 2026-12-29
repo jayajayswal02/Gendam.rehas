@@ -33,7 +33,6 @@ import {
   Search,
   Send,
   Table as TableIcon,
-  Trash2,
   Undo2,
   Upload,
   X,
@@ -48,21 +47,6 @@ interface CategoryOption {
   name_en: string;
   name_hi: string;
 }
-
-interface TagOption {
-  id: number;
-  name_en: string;
-  name_hi: string;
-  slug: string;
-}
-
-interface MediaOption {
-  id: number;
-  filename: string;
-  url: string;
-  alt_text?: string;
-}
-
 type PublishStatus = "DRAFT" | "PUBLISHED" | "SCHEDULED";
 type Step = "content" | "seo" | "preview" | "publish";
 type CheckStatus = "Passed" | "Warning" | "Failed";
@@ -209,20 +193,13 @@ export function BlogDocumentEditor({
   const [lang, setLang] = useState<"en" | "hi">(initial?.lang || "en");
   const [categoryId, setCategoryId] = useState(initial?.category_id ? String(initial.category_id) : "");
   const [selectedTags, setSelectedTags] = useState((initial?.tags || "").split(",").map((tag) => tag.trim()).filter(Boolean));
-  const [tagEntry, setTagEntry] = useState("");
+  const [tagText, setTagText] = useState(initial?.tags || "");
   const [authorName, setAuthorName] = useState(initial?.author_name || defaultAuthor);
   const [slug, setSlug] = useState(initial?.slug || "");
   const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
   const [featuredImage, setFeaturedImage] = useState(initial?.featured_image || "");
   const [imageAlt, setImageAlt] = useState(initial?.featured_image_alt || "");
-  const [imagePreview, setImagePreview] = useState("");
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState("");
-  const [lookupsLoading, setLookupsLoading] = useState(true);
-  const [media, setMedia] = useState<MediaOption[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
-  const [tags, setTags] = useState<TagOption[]>([]);
   const [metaTitle, setMetaTitle] = useState(initial?.seo_title || "");
   const [metaDescription, setMetaDescription] = useState(initial?.seo_description || "");
   const [primaryKeyword, setPrimaryKeyword] = useState(initialKeywords[0]);
@@ -248,7 +225,13 @@ export function BlogDocumentEditor({
   const [linkUrl, setLinkUrl] = useState("");
   const [searchText, setSearchText] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const bodyImageInput = useRef<HTMLInputElement>(null);
+  const [bodyImageUploading, setBodyImageUploading] = useState(false);
+  const [bodyImageProgress, setBodyImageProgress] = useState(0);
+  const [bodyImageError, setBodyImageError] = useState("");
+  const [bodyImageUrl, setBodyImageUrl] = useState("");
+  const [bodyImageName, setBodyImageName] = useState("");
+  const [bodyImagePreview, setBodyImagePreview] = useState("");
   const markdownInput = useRef<HTMLInputElement>(null);
   const autoSaveTimer = useRef<number | null>(null);
   const mounted = useRef(false);
@@ -287,27 +270,14 @@ export function BlogDocumentEditor({
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetch("/api/admin/categories").then((response) => response.ok ? response.json() : Promise.reject()),
-      fetch("/api/admin/tags").then((response) => response.ok ? response.json() : Promise.reject()),
-      fetch("/api/admin/media").then((response) => response.ok ? response.json() : Promise.reject()),
-    ]).then(([categoryData, tagData, mediaData]) => {
+    fetch("/api/admin/categories").then((response) => response.ok ? response.json() : Promise.reject()).then((categoryData) => {
       if (!active) return;
       setCategories(categoryData.categories || []);
-      setTags(tagData.tags || []);
-      setMedia(mediaData.media || []);
     }).catch(() => {
-      if (active) toast("Some editorial options could not be loaded. Refresh and try again.", "error");
-    }).finally(() => {
-      if (active) setLookupsLoading(false);
+      if (active) toast("Categories could not be loaded. Refresh and try again.", "error");
     });
     return () => { active = false; };
   }, [toast]);
-
-  useEffect(() => {
-    if (!imagePreview) return;
-    return () => URL.revokeObjectURL(imagePreview);
-  }, [imagePreview]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -315,13 +285,27 @@ export function BlogDocumentEditor({
       event.preventDefault();
       event.returnValue = "";
     };
+
     window.addEventListener("beforeunload", beforeUnload);
     return () => window.removeEventListener("beforeunload", beforeUnload);
   }, [dirty]);
 
+  useEffect(() => {
+    return () => {
+      if (bodyImagePreview) URL.revokeObjectURL(bodyImagePreview);
+    };
+  }, [bodyImagePreview]);
+
   const markDirty = () => {
     setDirty(true);
     setAutoSaveState("unsaved");
+  };
+
+  const removeTag = (tag: string) => {
+    const next = selectedTags.filter((item) => item !== tag);
+    setSelectedTags(next);
+    setTagText(next.join(", "));
+    markDirty();
   };
 
   const handleTitleChange = (value: string) => {
@@ -389,10 +373,6 @@ export function BlogDocumentEditor({
       }
       return;
     }
-    if (!silent && (uploading || (uploadError && imagePreview))) {
-      toast("Wait for the featured image upload to finish before saving.", "error");
-      return;
-    }
     if (!silent && targetStatus !== "DRAFT" && wordCount < 5) {
       setStep("content");
       toast("Add at least five words to the article before publishing.", "error");
@@ -426,6 +406,8 @@ export function BlogDocumentEditor({
         window.history.replaceState(null, "", `/admin/blogs/${saved.id}`);
       }
       if (saved?.slug) setSlug(String(saved.slug));
+      if (saved?.featured_image) setFeaturedImage(String(saved.featured_image));
+      if (saved?.featured_image_alt) setImageAlt(String(saved.featured_image_alt));
       setStatus(targetStatus);
       setDirty(false);
       setAutoSaveState("saved");
@@ -440,7 +422,7 @@ export function BlogDocumentEditor({
     } finally {
       if (!silent) setSavingAction(null);
     }
-  }, [title, slug, uploading, imagePreview, uploadError, wordCount, scheduledAt, buildPayload, toast, router]);
+  }, [title, slug, wordCount, scheduledAt, buildPayload, toast, router]);
 
   useEffect(() => {
     if (!mounted.current) {
@@ -454,77 +436,6 @@ export function BlogDocumentEditor({
       if (autoSaveTimer.current) window.clearTimeout(autoSaveTimer.current);
     };
   }, [dirty, title, status, persistBlog]);
-
-  const uploadImage = (file: File) => {
-    setUploadError("");
-    if (!file.type.startsWith("image/")) {
-      setUploadError("Choose a valid image file.");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError("Image must be 5 MB or smaller.");
-      return;
-    }
-    const preview = URL.createObjectURL(file);
-    setImagePreview((previous) => {
-      if (previous) URL.revokeObjectURL(previous);
-      return preview;
-    });
-    setUploading(true);
-    setUploadProgress(0);
-    const request = new XMLHttpRequest();
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("altText", imageAlt.trim());
-    request.open("POST", "/api/admin/media");
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable) setUploadProgress(Math.round((event.loaded / event.total) * 100));
-    };
-    request.onload = () => {
-      let data: { media?: MediaOption; error?: string } = {};
-      try { data = JSON.parse(request.responseText) as typeof data; } catch { /* malformed response */ }
-      if (request.status < 200 || request.status >= 300 || !data.media?.url) {
-        setUploadError(data.error || "Image upload failed. Try again.");
-        setUploading(false);
-        return;
-      }
-      setFeaturedImage(data.media.url);
-      setMedia((current) => [data.media!, ...current]);
-      setUploadProgress(100);
-      setImagePreview("");
-      setUploading(false);
-      markDirty();
-      toast("Featured image uploaded.", "success");
-    };
-    request.onerror = () => {
-      setUploadError("Network error while uploading. Your local preview is still available.");
-      setUploading(false);
-    };
-    request.send(formData);
-  };
-
-  const removeFeaturedImage = () => {
-    setFeaturedImage("");
-    setImagePreview("");
-    setUploadProgress(0);
-    setUploadError("");
-    if (fileInput.current) fileInput.current.value = "";
-    markDirty();
-  };
-
-  const toggleTag = (tag: string) => {
-    setSelectedTags((current) => current.includes(tag) ? current.filter((value) => value !== tag) : [...current, tag]);
-    markDirty();
-  };
-
-  const addTag = () => {
-    const value = tagEntry.trim();
-    if (value && !selectedTags.includes(value)) {
-      setSelectedTags((current) => [...current, value]);
-      markDirty();
-    }
-    setTagEntry("");
-  };
 
   const insertMarkdown = () => {
     if (!markdownText.trim()) {
@@ -552,8 +463,67 @@ export function BlogDocumentEditor({
     setLinkUrl("");
   };
 
+  const uploadBodyImage = (file: File) => {
+    setBodyImageError("");
+    if (!file.type.startsWith("image/")) {
+      setBodyImageError("Choose a valid image file.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setBodyImageError("Image must be 5 MB or smaller.");
+      return;
+    }
+    const preview = URL.createObjectURL(file);
+    setBodyImagePreview((previous) => {
+      if (previous) URL.revokeObjectURL(previous);
+      return preview;
+    });
+    setBodyImageUploading(true);
+    setBodyImageProgress(0);
+    const request = new XMLHttpRequest();
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("articleTitle", title.trim());
+    request.open("POST", "/api/admin/media");
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) setBodyImageProgress(Math.round((event.loaded / event.total) * 100));
+    };
+    request.onload = () => {
+      let data: { media?: { url?: string; filename?: string; alt_text?: string }; error?: string } = {};
+      try { data = JSON.parse(request.responseText) as typeof data; } catch { /* malformed response */ }
+      if (request.status < 200 || request.status >= 300 || !data.media?.url) {
+        setBodyImageError(data.error || "Image upload failed. Try again.");
+        setBodyImageUploading(false);
+        return;
+      }
+      setBodyImageUrl(data.media.url);
+      setBodyImageName(data.media.filename || file.name);
+      setFeaturedImage(data.media.url);
+      setImageAlt(data.media.alt_text || title.trim() || "Article image");
+      setOgImage(data.media.url);
+      setBodyImageProgress(100);
+      setBodyImageUploading(false);
+      markDirty();
+      toast("Image compressed and uploaded to Google Drive.", "success");
+    };
+    request.onerror = () => {
+      setBodyImageError("Network error while uploading the image.");
+      setBodyImageUploading(false);
+    };
+    request.send(formData);
+  };
+
+  const removeBodyImage = () => {
+    if (bodyImagePreview) URL.revokeObjectURL(bodyImagePreview);
+    setBodyImageUrl("");
+    setBodyImageName("");
+    setBodyImagePreview("");
+    setBodyImageError("");
+    markDirty();
+  };
+
   const contentHtml = editor?.getHTML() || bodyHtml;
-  const visibleImage = imagePreview || featuredImage;
+  const visibleImage = featuredImage;
   const currentStepIndex = STEPS.findIndex((item) => item.id === step);
 
   return (
@@ -647,54 +617,65 @@ export function BlogDocumentEditor({
 
             <div className={styles.field}>
               <label>Tags</label>
-              <div className={styles.tagList}>
-                {lookupsLoading && <span className={styles.skeleton} aria-label="Loading tags" />}
-                {tags.map((tag) => <button key={tag.id} type="button" className={`${styles.tag} ${selectedTags.includes(tag.slug) ? styles.tagSelected : ""}`} onClick={() => toggleTag(tag.slug)}>{lang === "hi" ? tag.name_hi : tag.name_en}</button>)}
-                {selectedTags.filter((tag) => !tags.some((option) => option.slug === tag)).map((tag) => <button type="button" key={tag} className={`${styles.tag} ${styles.tagSelected}`} onClick={() => toggleTag(tag)}>{tag}<X size={12} /></button>)}
-              </div>
-              <div className={styles.inlineEntry}><input aria-label="Add custom tag" value={tagEntry} onChange={(event) => setTagEntry(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addTag(); } }} placeholder="Add a tag" /><button type="button" className={styles.buttonSecondary} onClick={addTag}>Add tag</button></div>
-            </div>
-
-            <div className={styles.field}>
-              <div className={styles.labelLine}><label htmlFor="featured-image">Featured image</label><span>JPG, PNG, WebP or GIF · up to 5 MB</span></div>
-              <input ref={fileInput} id="featured-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" className={styles.hiddenInput} onChange={(event) => { const file = event.target.files?.[0]; if (file) uploadImage(file); }} />
-              {visibleImage ? (
-                <div className={styles.imageCard}>
-                  <img src={visibleImage} alt={imageAlt || "Featured image preview"} className={styles.featuredPreview} />
-                  <div className={styles.imageControls}>
-                    <button type="button" className={styles.buttonSecondary} onClick={() => fileInput.current?.click()}><Upload size={15} /> Replace</button>
-                    <button type="button" className={styles.buttonDanger} onClick={removeFeaturedImage}><Trash2 size={15} /> Remove</button>
-                  </div>
-                  {uploading && <div className={styles.progressWrap}><progress className={styles.progress} value={uploadProgress} max={100} /><small>Uploading and optimizing · {uploadProgress}%</small></div>}
+              <input
+                aria-label="Tags separated by commas"
+                value={tagText}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setTagText(value);
+                  setSelectedTags(value.split(",").map((tag) => tag.trim()).filter(Boolean));
+                  markDirty();
+                }}
+                placeholder="Gendam, Meditation, Psychology"
+              />
+              <small>Separate tags with commas.</small>
+              {selectedTags.length > 0 && (
+                <div className={styles.tagPreview}>
+                  {selectedTags.map((tag) => (
+                    <button type="button" key={tag} onClick={() => removeTag(tag)}>
+                      {tag}<X size={12} />
+                    </button>
+                  ))}
                 </div>
-              ) : (
-                <button type="button" className={styles.dropzone} onClick={() => fileInput.current?.click()} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) uploadImage(file); }}>
-                  <span className={styles.dropIcon}><ImageIcon size={22} /></span><strong>Choose a featured image</strong><small>It appears at the top of your article and in sharing cards.</small>
-                </button>
               )}
-              {uploadError && <p role="alert" className={styles.errorText}>{uploadError}</p>}
-              <div className={styles.gridTwo}>
-                <div className={styles.field}>
-                  <label htmlFor="image-alt">Image alt text</label>
-                  <input id="image-alt" value={imageAlt} maxLength={200} onChange={(event) => { setImageAlt(event.target.value); markDirty(); }} placeholder="Describe the image for accessibility" />
-                  <small>Optional, but recommended for accessibility and search.</small>
-                </div>
-                {media.length > 0 && <div className={styles.field}>
-                  <label htmlFor="media-library">Choose from media library</label>
-                  <select id="media-library" value="" onChange={(event) => { const selected = media.find((item) => item.url === event.target.value); if (selected) { setFeaturedImage(selected.url); setImageAlt(selected.alt_text || ""); setImagePreview(""); markDirty(); } }}>
-                    <option value="">Select an existing image</option>{media.map((item) => <option key={item.id} value={item.url}>{item.filename}</option>)}
-                  </select>
-                </div>}
-                <div className={styles.field}>
-                  <label htmlFor="featured-image-url">Or use an image URL</label>
-                  <input id="featured-image-url" value={featuredImage} onChange={(event) => { setFeaturedImage(event.target.value); setImagePreview(""); markDirty(); }} placeholder="https://… or /images/…" />
-                </div>
-              </div>
             </div>
 
             <div className={styles.editorHead}>
               <div><label>Article body</label><small>{wordCount} words · about {readingTime} min read</small></div>
               <button type="button" className={styles.buttonSecondary} onClick={() => { setMarkdownOpen(true); setMarkdownError(""); }}><FileText size={15} /> Import Markdown</button>
+            </div>
+            <div
+              className={styles.bodyUploadBox}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                const file = event.dataTransfer.files[0];
+                if (file) uploadBodyImage(file);
+              }}
+            >
+              {bodyImageUrl ? (
+                <div className={styles.bodyUploadPreview}>
+                  <img src={bodyImagePreview || bodyImageUrl} alt={bodyImageName || "Uploaded article image"} />
+                  <div>
+                    <strong>{bodyImageName || "Uploaded article image"}</strong>
+                    <small>Compressed and uploaded to Google Drive · thumbnail and Open Graph image updated</small>
+                  </div>
+                  <button type="button" className={styles.buttonDanger} onClick={removeBodyImage}><X size={15} /> Remove image</button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.bodyUploadDropzone}
+                  onClick={() => bodyImageInput.current?.click()}
+                  disabled={bodyImageUploading}
+                >
+                  <span className={styles.dropIcon}><ImageIcon size={22} /></span>
+                  <strong>{bodyImageUploading ? "Compressing and uploading…" : "Drop image here or click to upload"}</strong>
+                  <small>JPG, PNG, WebP, GIF or SVG · up to 5 MB</small>
+                </button>
+              )}
+              {bodyImageUploading && <div className={styles.progressWrap}><progress className={styles.progress} value={bodyImageProgress} max={100} /><small>Compressing and uploading · {bodyImageProgress}%</small></div>}
+              {bodyImageError && <p role="alert" className={styles.errorText}>{bodyImageError}</p>}
             </div>
             <div className={styles.editorToolbar}>
               <ToolbarButton label="Undo" onClick={() => editor?.chain().focus().undo().run()} disabled={!editor?.can().undo()}><Undo2 /></ToolbarButton>
@@ -715,6 +696,17 @@ export function BlogDocumentEditor({
               <ToolbarButton label="Insert link" onClick={() => { setLinkUrl(String(editor?.getAttributes("link").href || "")); setLinkOpen(true); }}><Link2 /></ToolbarButton>
               <ToolbarButton label="Find text" onClick={() => setSearchOpen((open) => !open)}><Search /></ToolbarButton>
             </div>
+            <input
+              ref={bodyImageInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+              className={styles.hiddenInput}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) uploadBodyImage(file);
+                event.target.value = "";
+              }}
+            />
             {searchOpen && <div className={styles.searchBar}><Search size={15} /><input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Find in article" /><span>{searchText ? articleText.toLowerCase().split(searchText.toLowerCase()).length - 1 : 0} matches</span><button type="button" onClick={() => { setSearchOpen(false); setSearchText(""); }} aria-label="Close search"><X size={15} /></button></div>}
             <div className={styles.editorBody}><EditorContent editor={editor} /></div>
             <div className={styles.editorFoot}><span>{autoSaveState === "saving" ? "Saving draft…" : autoSaveState === "error" ? "Autosave failed — try saving manually." : autoSaveState === "saved" ? `Draft saved${lastSavedAt ? ` at ${lastSavedAt}` : ""}` : "Changes are autosaved while you write."}</span><span>{wordCount} words</span></div>
@@ -733,7 +725,6 @@ export function BlogDocumentEditor({
                 <div className={styles.field}><label htmlFor="canonical-url">Canonical URL</label><input id="canonical-url" type="url" value={canonical} onChange={(event) => { setCanonical(event.target.value); markDirty(); }} placeholder="https://your-site.example/blog/article-slug" /><small>Leave blank to use the article URL.</small></div>
                 <div className={styles.field}><label htmlFor="og-title">Open Graph title</label><input id="og-title" maxLength={160} value={ogTitle} onChange={(event) => { setOgTitle(event.target.value); markDirty(); }} placeholder={metaTitle || title || "Title for social sharing"} /></div>
                 <div className={styles.field}><label htmlFor="og-description">Open Graph description</label><textarea id="og-description" maxLength={320} rows={3} value={ogDescription} onChange={(event) => { setOgDescription(event.target.value); markDirty(); }} placeholder={metaDescription || excerpt || "Description for social sharing"} /></div>
-                <div className={styles.field}><label htmlFor="og-image">Open Graph image URL</label><input id="og-image" value={ogImage} onChange={(event) => { setOgImage(event.target.value); markDirty(); }} placeholder={featuredImage || "Social sharing image URL"} /></div>
                 <label className={styles.toggle}><input type="checkbox" checked={noIndex} onChange={(event) => { setNoIndex(event.target.checked); markDirty(); }} /><span><strong>Discourage search indexing</strong><small>Set noindex for this article. Readers with a direct link can still access it.</small></span></label>
               </div>
               <aside className={styles.analysis}>
@@ -782,7 +773,7 @@ export function BlogDocumentEditor({
                   <li className={title.trim().length >= 3 ? styles.summaryReady : styles.summaryMissing}><StatusMark status={title.trim().length >= 3 ? "Passed" : "Failed"} />Article title</li>
                   <li className={wordCount >= 5 ? styles.summaryReady : styles.summaryMissing}><StatusMark status={wordCount >= 5 ? "Passed" : "Failed"} />Article content (5+ words)</li>
                   <li className={slugify(slug || title) ? styles.summaryReady : styles.summaryMissing}><StatusMark status={slugify(slug || title) ? "Passed" : "Failed"} />Valid URL slug</li>
-                  <li className={uploading ? styles.summaryMissing : styles.summaryReady}><StatusMark status={uploading ? "Warning" : "Passed"} />Featured image upload complete</li>
+                  <li className={styles.summaryReady}><StatusMark status="Passed" />Featured image auto-generated</li>
                   {status === "SCHEDULED" && <li className={scheduledAt && new Date(scheduledAt).getTime() > Date.now() ? styles.summaryReady : styles.summaryMissing}><StatusMark status={scheduledAt && new Date(scheduledAt).getTime() > Date.now() ? "Passed" : "Failed"} />Future publication time</li>}
                 </ul>
                 <div className={styles.scoreSummary}><span>SEO score</span><strong>{seoScore}<small>/100</small></strong></div>
@@ -818,15 +809,30 @@ function ToolbarButton({
   onClick,
   active = false,
   disabled = false,
+  showLabel = false,
   children,
 }: {
   label: string;
   onClick: () => void;
   active?: boolean;
   disabled?: boolean;
+  showLabel?: boolean;
   children: React.ReactNode;
 }) {
-  return <button type="button" title={label} aria-label={label} aria-pressed={active} disabled={disabled} onClick={onClick} className={`${styles.toolbarButton} ${active ? styles.toolbarActive : ""}`}>{React.cloneElement(children as React.ReactElement<{ size?: number }>, { size: 16 })}</button>;
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={active}
+      disabled={disabled}
+      onClick={onClick}
+      className={`${styles.toolbarButton} ${showLabel ? styles.toolbarButtonLabel : ""} ${active ? styles.toolbarActive : ""}`}
+    >
+      {React.cloneElement(children as React.ReactElement<{ size?: number }>, { size: 16 })}
+      {showLabel && <span>{label}</span>}
+    </button>
+  );
 }
 
 function StatusMark({ status }: { status: CheckStatus }) {

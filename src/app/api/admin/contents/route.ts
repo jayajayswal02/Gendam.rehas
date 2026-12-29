@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/auth";
 import { getDb, logAdminActivity } from "@/lib/admin/db";
+import { createGeneratedFeaturedImage } from "@/lib/admin/generated-featured-image";
 import { contentSchema } from "@/lib/admin/validators";
 
 function computeWordStats(html: string): { wordCount: number; readingTime: number } {
@@ -110,6 +111,23 @@ export async function POST(req: NextRequest) {
     const scheduledAt =
       parsed.data.status === "SCHEDULED" ? parsed.data.scheduledAt || now : null;
 
+    let featuredImage = parsed.data.featuredImage || "";
+    let featuredImageAlt = parsed.data.featuredImageAlt || "";
+    if (!featuredImage) {
+      try {
+        const generated = await createGeneratedFeaturedImage({
+          title: parsed.data.title,
+          excerpt: parsed.data.excerpt,
+          lang: parsed.data.lang,
+          uploadedBy: auth.user.id,
+        });
+        featuredImage = generated.url;
+        featuredImageAlt = generated.alt;
+      } catch (error) {
+        console.error("Generated featured image failed; saving article without one:", error);
+      }
+    }
+
     const result = (await db.query(`INSERT INTO contents (
           title, slug, lang, content_type, category_id, excerpt, body_html,
           featured_image, featured_image_alt, status, featured, tags, author_name,
@@ -117,7 +135,7 @@ export async function POST(req: NextRequest) {
           og_title, og_description, og_image, no_index,
           visibility, scheduled_at, word_count, reading_time,
           author_id, published_at, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29) RETURNING *`, [parsed.data.title, finalSlug, parsed.data.lang, parsed.data.contentType, parsed.data.categoryId ?? null, parsed.data.excerpt, parsed.data.bodyHtml, parsed.data.featuredImage || "", parsed.data.featuredImageAlt || "", parsed.data.status, parsed.data.featured, parsed.data.tags || "", parsed.data.authorName || auth.user.name, parsed.data.seoTitle || parsed.data.title, parsed.data.seoDescription || parsed.data.excerpt, parsed.data.seoKeywords || "", parsed.data.canonicalUrl || "", parsed.data.ogTitle || "", parsed.data.ogDescription || "", parsed.data.ogImage || "", parsed.data.noIndex, parsed.data.visibility || "PUBLIC", scheduledAt, wordCount, readingTime, auth.user.id, publishedAt, now, now])).rows[0];
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29) RETURNING *`, [parsed.data.title, finalSlug, parsed.data.lang, parsed.data.contentType, parsed.data.categoryId ?? null, parsed.data.excerpt, parsed.data.bodyHtml, featuredImage, featuredImageAlt, parsed.data.status, parsed.data.featured, parsed.data.tags || "", parsed.data.authorName || auth.user.name, parsed.data.seoTitle || parsed.data.title, parsed.data.seoDescription || parsed.data.excerpt, parsed.data.seoKeywords || "", parsed.data.canonicalUrl || "", parsed.data.ogTitle || "", parsed.data.ogDescription || "", parsed.data.ogImage || featuredImage, parsed.data.noIndex, parsed.data.visibility || "PUBLIC", scheduledAt, wordCount, readingTime, auth.user.id, publishedAt, now, now])).rows[0];
 
     await logAdminActivity(
       auth.user.id,
@@ -134,7 +152,8 @@ export async function POST(req: NextRequest) {
     const created = (await db.query("SELECT * FROM contents WHERE id = $1", [Number(result.id)])).rows[0];
 
     return NextResponse.json({ content: created }, { status: 201 });
-  } catch {
+  } catch (error) {
+    console.error("Failed to save blog content:", error);
     return NextResponse.json({ error: "Failed to save blog content." }, { status: 500 });
   }
 }

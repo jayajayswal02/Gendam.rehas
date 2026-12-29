@@ -79,7 +79,7 @@ export async function uploadToGoogleDrive(
 
   return {
     id,
-    url: `https://drive.google.com/thumbnail?id=${id}&sz=w1600`,
+    url: `https://lh3.googleusercontent.com/d/${id}=w1600`,
   };
 }
 
@@ -89,4 +89,23 @@ export async function deleteFromGoogleDrive(fileUrl: string): Promise<void> {
 
   const drive = getDriveClient();
   await drive.files.delete({ fileId: match[1] });
+}
+
+export async function getGoogleDriveStorageQuota(): Promise<{
+  limit: number;
+  usage: number;
+  usageInDrive: number;
+  usageInTrash: number;
+}> {
+  const drive = getDriveClient();
+  const result = await drive.about.get({
+    fields: "storageQuota(limit,usage,usageInDrive,usageInDriveTrash)",
+  });
+  const quota = result.data.storageQuota;
+  return {
+    limit: Number(quota?.limit ?? 0),
+    usage: Number(quota?.usage ?? 0),
+    usageInDrive: Number(quota?.usageInDrive ?? 0),
+    usageInTrash: Number(quota?.usageInDriveTrash ?? 0),
+  };
 }

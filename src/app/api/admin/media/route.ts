@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 import { requireAdminApi } from "@/lib/admin/auth";
 import { getDb, logAdminActivity } from "@/lib/admin/db";
-import { uploadToGoogleDrive } from "@/lib/google-drive";
+import { getGoogleDriveStorageQuota, uploadToGoogleDrive } from "@/lib/google-drive";
 
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
@@ -27,7 +27,15 @@ export async function GET() {
        LEFT JOIN users u ON u.id = m.uploaded_by
        ORDER BY m.created_at DESC`, [])).rows;
 
-  return NextResponse.json({ media: items });
+  let storageQuota = null;
+  let storageError = "";
+  try {
+    storageQuota = await getGoogleDriveStorageQuota();
+  } catch (error) {
+    storageError = error instanceof Error ? error.message : "Unable to read Google Drive storage quota.";
+  }
+
+  return NextResponse.json({ media: items, storageQuota, storageError });
 }
 
 export async function POST(req: NextRequest) {
@@ -38,6 +46,7 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get("file");
     const altText = String(formData.get("altText") || "").trim();
+    const articleTitle = String(formData.get("articleTitle") || "").trim();
 
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "Please choose an image file to upload." }, { status: 400 });
@@ -82,8 +91,11 @@ export async function POST(req: NextRequest) {
 
     const { url } = await uploadToGoogleDrive(filename, storedMimeType, storedBytes);
     const db = await getDb();
+    const readableBase = safeBase.replace(/-/g, " ");
+    const generatedAlt = altText ||
+      (articleTitle ? `${articleTitle}: ${readableBase}` : readableBase);
     const result = (await db.query(`INSERT INTO media (filename, url, mime_type, size_bytes, alt_text, uploaded_by, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`, [filename, url, storedMimeType, storedBytes.length, altText || safeBase, auth.user.id, new Date().toISOString()])).rows[0];
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`, [filename, url, storedMimeType, storedBytes.length, generatedAlt, auth.user.id, new Date().toISOString()])).rows[0];
 
     await logAdminActivity(auth.user.id, auth.user.name, "UPLOADED", "Media", filename);
 

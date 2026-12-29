@@ -24,6 +24,13 @@ interface MediaRow {
   created_at: string;
 }
 
+interface StorageQuota {
+  limit: number;
+  usage: number;
+  usageInDrive: number;
+  usageInTrash: number;
+}
+
 export default function AdminMediaPage() {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -32,6 +39,8 @@ export default function AdminMediaPage() {
   const [uploading, setUploading] = useState(false);
   const [altText, setAltText] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<MediaRow | null>(null);
+  const [storageQuota, setStorageQuota] = useState<StorageQuota | null>(null);
+  const [storageError, setStorageError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -39,6 +48,8 @@ export default function AdminMediaPage() {
       const res = await fetch("/api/admin/media");
       const data = await res.json();
       setItems(data.media || []);
+      setStorageQuota(data.storageQuota || null);
+      setStorageError(data.storageError || "");
     } finally {
       setLoading(false);
     }
@@ -83,7 +94,7 @@ export default function AdminMediaPage() {
       toast("Failed to remove media.", "error");
       return;
     }
-    toast("Media file removed.", "success");
+    toast("Media file permanently deleted.", "success");
     setDeleteTarget(null);
     load();
   };
@@ -98,6 +109,46 @@ export default function AdminMediaPage() {
           Upload and manage featured images, hero artwork, and illustrations (max 5 MB). Images are compressed and stored in Google Drive.
         </p>
       </div>
+
+      <Card>
+        <CardContent className="p-5 grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-5 items-center">
+          <div
+            className="w-36 h-36 rounded-full mx-auto grid place-items-center"
+            style={{
+              background: storageQuota?.limit
+                ? `conic-gradient(#64108A ${(storageQuota.usage / storageQuota.limit) * 100}%, #EFEAF5 0)`
+                : "#EFEAF5",
+            }}
+          >
+            <div className="w-[78%] h-[78%] rounded-full bg-white grid place-items-center text-center">
+              <div>
+                <strong className="block text-xl text-[#3B075B]">
+                  {storageQuota?.limit ? `${Math.round((storageQuota.usage / storageQuota.limit) * 100)}%` : "—"}
+                </strong>
+                <span className="text-[10px] uppercase tracking-wide text-[#6C5F78]">Used</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold text-[#3B075B]">Google Drive Storage</h2>
+            <p className="text-sm text-[#6C5F78] mt-1">
+              All uploaded images are compressed before upload and permanently deleted from Drive when removed.
+            </p>
+            {storageError ? (
+              <p role="alert" className="text-sm text-red-600 mt-3">{storageError}</p>
+            ) : storageQuota ? (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                <div className="rounded-xl bg-[#F8F5FC] p-3"><small className="block text-[#6C5F78]">Used</small><strong>{formatBytes(storageQuota.usage)}</strong></div>
+                <div className="rounded-xl bg-[#F8F5FC] p-3"><small className="block text-[#6C5F78]">Available</small><strong>{formatBytes(Math.max(storageQuota.limit - storageQuota.usage, 0))}</strong></div>
+                <div className="rounded-xl bg-[#F8F5FC] p-3"><small className="block text-[#6C5F78]">Drive files</small><strong>{formatBytes(storageQuota.usageInDrive)}</strong></div>
+                <div className="rounded-xl bg-[#F8F5FC] p-3"><small className="block text-[#6C5F78]">Trash</small><strong>{formatBytes(storageQuota.usageInTrash)}</strong></div>
+              </div>
+            ) : (
+              <p className="text-sm text-[#6C5F78] mt-3">Storage quota unavailable.</p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Upload Box */}
       <Card>
@@ -166,8 +217,8 @@ export default function AdminMediaPage() {
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title="Delete Media Item"
-        description={`Remove "${deleteTarget?.filename}" from the Media Library?`}
+        title="Permanently Delete Media"
+        description={`Permanently delete "${deleteTarget?.filename}" from Google Drive and the Media Library? This cannot be undone.`}
       />
     </div>
   );

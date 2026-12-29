@@ -47,5 +47,5 @@ export default async function AdminEditBlogPage({
     scheduled_at: row.scheduled_at ? String(row.scheduled_at) : null,
   };
 
-  return <BlogDocumentEditor initial={initial} defaultAuthor={user?.name || ""} />;
+  return <BlogDocumentEditor initial={initial} defaultAuthor="Rehas Gendam" />;
 }
