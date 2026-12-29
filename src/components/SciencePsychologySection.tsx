@@ -99,6 +99,7 @@ function Palm({ className }: { className: string }) {
                 className={styles.leaf}
               />
             ))}
+            {/* bsjdb */}
           </g>
         ))}
         {[110, 126, 134].map((x) => (
