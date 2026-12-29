@@ -14,7 +14,10 @@ import {
   UserRound,
 } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
-import { normalizeGoogleDriveImageUrl } from "@/lib/image-url";
+import {
+  getGoogleDriveProxyUrl,
+  normalizeGoogleDriveImageUrl,
+} from "@/lib/image-url";
 import type { PublishedBlog } from "@/lib/blog";
 import styles from "./BlogDetailView.module.css";
 
@@ -178,7 +181,7 @@ export function BlogDetailView({
   }, []);
 
   const url = article.canonicalUrl || `${SITE_URL}/blog/${article.slug}`;
-  const image = normalizeGoogleDriveImageUrl(article.featuredImage);
+  const image = getGoogleDriveProxyUrl(article.featuredImage);
   const summary = article.seoDescription || article.excerpt;
   const formatDate = (value: string | Date) =>
     new Date(value).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", {

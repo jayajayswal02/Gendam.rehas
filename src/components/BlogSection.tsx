@@ -13,7 +13,10 @@ import {
 } from "lucide-react";
 import type { PublishedBlog } from "@/lib/blog";
 import { useLanguage } from "./LanguageProvider";
-import { normalizeGoogleDriveImageUrl } from "@/lib/image-url";
+import {
+  getGoogleDriveProxyUrl,
+  normalizeGoogleDriveImageUrl,
+} from "@/lib/image-url";
 import styles from "./BlogSection.module.css";
 
 const SITE_URL = "https://gendam.rehas.in/";
@@ -339,7 +342,7 @@ export function BlogSection({
                 <div className={styles.media}>
                   {a.featuredImage ? (
                     <img
-                      src={normalizeGoogleDriveImageUrl(a.featuredImage)}
+                      src={getGoogleDriveProxyUrl(a.featuredImage)}
                       alt={a.featuredImageAlt || a.title}
                       loading="lazy"
                       decoding="async"

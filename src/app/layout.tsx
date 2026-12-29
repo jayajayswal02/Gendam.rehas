@@ -4,6 +4,7 @@ import { Playfair_Display, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider, type Language } from "@/components/LanguageProvider";
 import { PublicChrome } from "@/components/PublicChrome";
+import { LIVE_SITE_URL } from "@/lib/site-url";
 
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
@@ -19,7 +20,8 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
   display: "swap",
 });
 
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
+const configuredSiteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || LIVE_SITE_URL;
 
 export const metadata: Metadata = {
   ...(configuredSiteUrl ? { metadataBase: new URL(configuredSiteUrl) } : {}),
@@ -47,6 +49,22 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "Rehas Gendam",
+    url: LIVE_SITE_URL,
+    images: [
+      {
+        url: `${LIVE_SITE_URL}/og-image.webp`,
+        width: 1200,
+        height: 630,
+        alt: "Rehas Gendam — Ilmu Gendam",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Rehas Gendam — Discover the Mysteries of Ilmu Gendam",
+    description:
+      "Explore Traditional Indonesian Mysticism, Spiritual Beliefs and Psychological Influence — available in English and Hindi.",
+    images: [`${LIVE_SITE_URL}/og-image.webp`],
   },
 };
 

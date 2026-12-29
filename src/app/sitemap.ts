@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 import { GENDAM_TYPES } from "@/lib/gendam-data";
 import { getPublishedBlogs } from "@/lib/blog";
+import { LIVE_SITE_URL } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
-  if (!configuredUrl) return [];
+  const configuredUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || LIVE_SITE_URL;
   const baseUrl = configuredUrl.replace(/\/+$/, "");
   const now = new Date();
   const publishedBlogs = await getPublishedBlogs();

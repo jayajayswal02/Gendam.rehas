@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { BlogDetailView } from "@/components/BlogDetailView";
 import { getPublishedBlogBySlug, getPublishedBlogs } from "@/lib/blog";
-import { normalizeGoogleDriveImageUrl } from "@/lib/image-url";
+import { LIVE_SITE_URL } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -24,19 +24,24 @@ export async function generateMetadata({
   const metadata: Metadata = {
     title: article.seoTitle || article.title,
     description: article.seoDescription || article.excerpt || undefined,
-    alternates: article.canonicalUrl ? { canonical: article.canonicalUrl } : undefined,
+    alternates: {
+      canonical: article.canonicalUrl || `${LIVE_SITE_URL}/blog/${slug}`,
+    },
     robots: article.noIndex ? { index: false, follow: false } : undefined,
   };
-  if (article.ogTitle || article.ogDescription || article.ogImage) {
+  if (article.ogTitle || article.ogDescription || article.ogImage || article.featuredImage) {
     metadata.openGraph = {
       title: article.ogTitle || article.seoTitle || article.title,
       description: article.ogDescription || article.seoDescription || article.excerpt,
-      images: article.ogImage
-        ? [normalizeGoogleDriveImageUrl(article.ogImage)]
-        : article.featuredImage
-          ? [normalizeGoogleDriveImageUrl(article.featuredImage)]
-          : undefined,
+      url: `${LIVE_SITE_URL}/blog/${slug}`,
+      images: [`${LIVE_SITE_URL}/og-image.webp`],
       type: "article",
+    };
+    metadata.twitter = {
+      card: "summary_large_image",
+      title: article.ogTitle || article.seoTitle || article.title,
+      description: article.ogDescription || article.seoDescription || article.excerpt,
+      images: [`${LIVE_SITE_URL}/og-image.webp`],
     };
   }
   return metadata;
