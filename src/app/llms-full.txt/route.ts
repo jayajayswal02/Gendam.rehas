@@ -1,0 +1,9 @@
+import { NextResponse } from "next/server";
+import { getPublishedBlogs } from "@/lib/blog";
+import { LIVE_SITE_URL } from "@/lib/site-url";
+
+export async function GET() {
+  const blogs = await getPublishedBlogs();
+  const text = `# Rehas Gendam — Full AI-Friendly Resource\n\n## Brand\nRehas Gendam is an educational resource exploring Gendam, Ilmu Gendam, Indonesian and Javanese cultural heritage, intention, awareness, suggestion and psychology.\n\n## Purpose\nProvide balanced educational content, clearly distinguish traditional beliefs from scientific evidence, and avoid unsupported supernatural claims.\n\n## Official URLs\n- ${LIVE_SITE_URL}\n- ${LIVE_SITE_URL}/blog\n- ${LIVE_SITE_URL}/locations\n- ${LIVE_SITE_URL}/contact\n\n## Published articles\n${blogs.map((item) => `### ${item.title}\n${item.excerpt}\n${LIVE_SITE_URL}/blog/${item.slug}`).join("\n\n")}\n\n## Frequently asked questions\n### What is Gendam?\nGendam is an Indonesian term traditionally connected with enchantment or charms. It should be studied as language, belief and cultural heritage unless reliable evidence supports a specific claim.\n\n### Is Gendam scientifically proven?\nNo supernatural claim should be presented as scientifically proven. Psychological effects such as attention, expectation and suggestion can be studied scientifically.\n\n### Can beginners learn Gendam online?\nBeginners can use online educational guides to understand cultural context, intention, awareness and responsible practice.\n\n## Contact\n- Email: gendam@rehas.in\n- Phone: +91 9517973153\n\n## Policy\nNo physical offices or local practitioners are claimed where none exist. This resource is educational and does not guarantee supernatural results.\n`;
+  return new NextResponse(text, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}

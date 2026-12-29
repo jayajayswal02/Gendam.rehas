@@ -203,6 +203,21 @@ export default function PublicLeadExperience() {
   }, []);
 
   useEffect(() => {
+    const target = window as typeof window & {
+      __rehasOpenEnquiry?: boolean;
+    };
+    const openEnquiry = () => {
+      dismissed.current = false;
+      setShowPopup(true);
+      target.__rehasOpenEnquiry = false;
+    };
+    if (target.__rehasOpenEnquiry) openEnquiry();
+    window.addEventListener("rehas-open-enquiry", openEnquiry);
+    return () =>
+      window.removeEventListener("rehas-open-enquiry", openEnquiry);
+  }, []);
+
+  useEffect(() => {
     if (!showPopup) {
       focusBeforeOpen.current?.focus();
       return;
@@ -347,7 +362,7 @@ export default function PublicLeadExperience() {
         </nav>
       )}
 
-      {showPopup && config?.settings.popupEnabled && (
+      {showPopup && config && (
         <div
           className={styles.popupBackdrop}
           onMouseDown={(event) => {
