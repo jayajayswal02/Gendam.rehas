@@ -15,9 +15,16 @@ import {
   Globe2,
   Loader2,
   Mail,
+  Search,
   Send,
   X,
 } from "lucide-react";
+import {
+  getCountries,
+  getCountryCallingCode,
+  parsePhoneNumberFromString,
+  type CountryCode,
+} from "libphonenumber-js/max";
 import { useLanguage } from "./LanguageProvider";
 import { SectionHeading } from "./SectionHeading";
 import { SITE_EMAIL } from "@/lib/site-contact";
@@ -25,16 +32,25 @@ import styles from "./ContactSection.module.css";
 
 const SITE = "https://gendam.rehas.in/";
 const EMAIL = SITE_EMAIL;
-const CODES = [
-  ["IN", "+91"],
-  ["ID", "+62"],
-  ["US", "+1"],
-  ["GB", "+44"],
-  ["SG", "+65"],
-  ["MY", "+60"],
-  ["AE", "+971"],
-  ["AU", "+61"],
-];
+const CODES = getCountries()
+  .map((country) => [country, `+${getCountryCallingCode(country)}`] as const)
+  .sort(([a], [b]) => a.localeCompare(b));
+
+const flag = (country: CountryCode) =>
+  country
+    .toUpperCase()
+    .replace(/./g, (char) =>
+      String.fromCodePoint(127397 + char.charCodeAt(0)),
+    );
+
+const countryName = (country: CountryCode, lang: "en" | "hi") =>
+  new Intl.DisplayNames([lang], { type: "region" }).of(country) ?? country;
+
+const isValidPhone = (countryCode: string, phoneNumber: string) => {
+  const country = countryCode as CountryCode;
+  const phone = parsePhoneNumberFromString(phoneNumber.trim(), country);
+  return Boolean(phone?.isValid() && phone.country === country);
+};
 
 const COPY = {
   en: {
@@ -266,7 +282,7 @@ export function ContactSection() {
   const empty = {
     name: "",
     email: "",
-    countryCode: "+91",
+    countryCode: "IN",
     phone: "",
     message: "",
   };
@@ -274,6 +290,8 @@ export function ContactSection() {
   const [form, setForm] = useState(empty);
   const [topic, setTopic] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [countryOpen, setCountryOpen] = useState(false);
+  const [countryQuery, setCountryQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{
     message: string;
@@ -281,6 +299,7 @@ export function ContactSection() {
   } | null>(null);
   const irisRef = useRef<SVGGElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const countryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setError(null);
@@ -292,13 +311,36 @@ export function ContactSection() {
     if (success && dialog && !dialog.open) dialog.showModal();
   }, [success]);
 
+  useEffect(() => {
+    if (!countryOpen) return;
+    const close = (event: MouseEvent) => {
+      if (!countryRef.current?.contains(event.target as Node))
+        setCountryOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCountryOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [countryOpen]);
+
   const checks = {
     name: form.name.trim().length >= 2,
     email: isEmail(form.email),
-    phone: form.phone.replace(/\D/g, "").length >= 6,
+    phone: isValidPhone(form.countryCode, form.phone),
     message: form.message.trim().length >= 10,
   };
   const progress = Object.values(checks).filter(Boolean).length;
+  const selectedCountry = form.countryCode as CountryCode;
+  const filteredCountries = CODES.filter(([country, code]) =>
+    `${country} ${code} ${countryName(country, lang)}`
+      .toLowerCase()
+      .includes(countryQuery.trim().toLowerCase()),
+  );
 
   const bind = (key: keyof typeof empty) => ({
     id: `ct-${key}`,
@@ -358,7 +400,7 @@ export function ContactSection() {
           lang,
           name: form.name.trim(),
           email: form.email.trim(),
-          countryCode: form.countryCode,
+          countryCode: `+${getCountryCallingCode(form.countryCode as CountryCode)}`,
           phone: form.phone.trim(),
           category: t.contact.topics[topic] ?? t.contact.topics[0],
           message: form.message.trim(),
@@ -493,13 +535,86 @@ export function ContactSection() {
               <div>
                 <label htmlFor="ct-phone">{c.phone}</label>
                 <div className={styles.phone}>
-                  <select {...bind("countryCode")} aria-label={c.code}>
-                    {CODES.map(([country, code]) => (
-                      <option key={code} value={code}>
-                        {country} {code}
-                      </option>
-                    ))}
-                  </select>
+                  <div ref={countryRef} className={styles.countryPicker}>
+                    <button
+                      type="button"
+                      className={styles.countryButton}
+                      onClick={() => setCountryOpen((open) => !open)}
+                      aria-label={c.code}
+                      aria-expanded={countryOpen}
+                    >
+                      <span aria-hidden="true">{flag(selectedCountry)}</span>
+                      <span>
+                        +{getCountryCallingCode(selectedCountry)}
+                      </span>
+                      <ChevronDown aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.countrySearchButton}
+                      onClick={() => setCountryOpen(true)}
+                      aria-label={
+                        lang === "hi"
+                          ? "देश या कोड खोजें"
+                          : "Search country or code"
+                      }
+                    >
+                      <Search aria-hidden="true" />
+                    </button>
+                    {countryOpen && (
+                      <div className={styles.countryMenu}>
+                        <label className={styles.countrySearch}>
+                          <Search aria-hidden="true" />
+                          <input
+                            autoFocus
+                            type="search"
+                            value={countryQuery}
+                            onChange={(event) =>
+                              setCountryQuery(event.target.value)
+                            }
+                            placeholder={
+                              lang === "hi"
+                                ? "देश या कोड खोजें"
+                                : "Search country or code"
+                            }
+                            aria-label={
+                              lang === "hi"
+                                ? "देश या कोड खोजें"
+                                : "Search country or code"
+                            }
+                          />
+                        </label>
+                        <div className={styles.countryOptions}>
+                          {filteredCountries.map(([country, code]) => (
+                            <button
+                              key={country}
+                              type="button"
+                              className={styles.countryOption}
+                              onClick={() => {
+                                setForm((f) => ({
+                                  ...f,
+                                  countryCode: country,
+                                }));
+                                setCountryOpen(false);
+                                setCountryQuery("");
+                              }}
+                            >
+                              <span aria-hidden="true">{flag(country)}</span>
+                              <span>{countryName(country, lang)}</span>
+                              <strong>{code}</strong>
+                            </button>
+                          ))}
+                          {filteredCountries.length === 0 && (
+                            <p className={styles.noCountries}>
+                              {lang === "hi"
+                                ? "कोई देश नहीं मिला"
+                                : "No countries found"}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                   <input
                     {...bind("phone")}
                     type="tel"

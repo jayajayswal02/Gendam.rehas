@@ -140,6 +140,44 @@ function Lamp() {
   );
 }
 
+/* Faint line art behind the cards: gaze, spiral, gunungan and pendulum */
+function LineArt() {
+  return (
+    <div className={styles.lineArt} aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <g className={styles.turn}>
+          {Array.from({ length: 16 }, (_, i) => (
+            <path
+              key={i}
+              transform={`rotate(${i * 22.5} 100 100)`}
+              d="M100 8q9 14 0 30-9-16 0-30Z"
+            />
+          ))}
+        </g>
+        <path d="M40 100q60-56 120 0-60 56-120 0Z" />
+        <circle cx="100" cy="100" r="24" />
+        <circle cx="100" cy="100" r="8" />
+      </svg>
+      <svg viewBox="0 0 200 200">
+        <g className={styles.turn}>
+          <path d="M100 100a6 6 0 0 1 12 0 12 12 0 0 1-24 0 18 18 0 0 1 36 0 24 24 0 0 1-48 0 30 30 0 0 1 60 0 36 36 0 0 1-72 0 42 42 0 0 1 84 0 48 48 0 0 1-96 0 54 54 0 0 1 108 0" />
+        </g>
+      </svg>
+      <svg viewBox="0 0 200 200">
+        <path d="M100 4c8 36 62 66 60 126-1 24-12 38-26 46H66c-14-8-25-22-26-46C38 70 92 40 100 4Z" />
+        <path d="M100 176V44M100 74q-18-2-24-20M100 74q18-2 24-20M100 108q-30 0-40-26M100 108q30 0 40-26M100 142q-34 8-48-20M100 142q34 8 48-20M80 176v-24l20-14 20 14v24M50 194h100" />
+      </svg>
+      <svg viewBox="0 0 200 200">
+        <g className={styles.swing}>
+          <path d="M100 0v118M100 118l20 26-20 40-20-40Z" />
+          <circle cx="100" cy="148" r="7" />
+        </g>
+        <path d="M44 168q56 36 112 0M26 180q74 34 148 0" />
+      </svg>
+    </div>
+  );
+}
+
 function Scene() {
   return (
     <div className={styles.scene} aria-hidden="true">
@@ -271,41 +309,46 @@ export function TypesIndexView() {
         </div>
       </header>
 
-      <div className="site-container">
-        <label className={styles.search}>
-          <Search aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={c.search}
-            aria-label={c.search}
-          />
-        </label>
+      <div className={styles.body}>
+        <LineArt />
+        <div className="site-container">
+          <label className={styles.search}>
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={c.search}
+              aria-label={c.search}
+            />
+          </label>
 
-        <ul className={styles.cards}>
-          {visible.map(({ slug, title, subtitle, shortDescription, Icon }) => (
-            <li key={slug}>
-              <Link href={`/types/${slug}`} className={styles.card}>
-                <span className={styles.badge}>
-                  <Icon aria-hidden="true" />
-                </span>
-                <h2>{title}</h2>
-                <p className={styles.subtitle}>{subtitle}</p>
-                <p className={styles.text}>{shortDescription}</p>
-                <span className={styles.more}>
-                  {t.types.learnMore}
-                  <ArrowRight aria-hidden="true" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {visible.length === 0 && (
-          <p role="status" className={styles.empty}>
-            {c.empty}
-          </p>
-        )}
+          <ul className={styles.cards}>
+            {visible.map(
+              ({ slug, title, subtitle, shortDescription, Icon }) => (
+                <li key={slug}>
+                  <Link href={`/types/${slug}`} className={styles.card}>
+                    <span className={styles.badge}>
+                      <Icon aria-hidden="true" />
+                    </span>
+                    <h2>{title}</h2>
+                    <p className={styles.subtitle}>{subtitle}</p>
+                    <p className={styles.text}>{shortDescription}</p>
+                    <span className={styles.more}>
+                      {t.types.learnMore}
+                      <ArrowRight aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              ),
+            )}
+          </ul>
+          {visible.length === 0 && (
+            <p role="status" className={styles.empty}>
+              {c.empty}
+            </p>
+          )}
+        </div>
       </div>
 
       <Scene />
