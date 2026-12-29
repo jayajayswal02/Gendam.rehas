@@ -1,41 +1,349 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Globe2, Loader2, Mail, Send } from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent,
+  type RefObject,
+} from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  Globe2,
+  Loader2,
+  Mail,
+  Send,
+  X,
+} from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import { SectionHeading } from "./SectionHeading";
+import styles from "./ContactSection.module.css";
+
+const SITE = "https://gendam.rehas.in/";
+const EMAIL = "info@gendamtraditions.com";
+const CODES = [
+  ["IN", "+91"],
+  ["ID", "+62"],
+  ["US", "+1"],
+  ["GB", "+44"],
+  ["SG", "+65"],
+  ["MY", "+60"],
+  ["AE", "+971"],
+  ["AU", "+61"],
+];
+
+const COPY = {
+  en: {
+    phone: "Phone number",
+    phonePlaceholder: "Enter your phone number",
+    phoneError: "Please enter a valid phone number.",
+    code: "Country code",
+    close: "Close",
+    done: "Done",
+    thanks: "Thank you!",
+    faqTitle: "Questions about contacting Rehas Gendam",
+    faq: [
+      [
+        "How can I contact Rehas Gendam about Gendam?",
+        `Send the enquiry form on this page or email ${EMAIL}.`,
+      ],
+      [
+        "What details does the enquiry form need?",
+        "Your name, email address, phone number with country code, a topic and a message of at least 10 characters.",
+      ],
+      [
+        "How do I know my enquiry was received?",
+        "A confirmation with a reference number appears on screen after you send the form.",
+      ],
+      [
+        "Which languages does the form support?",
+        "The form is available in English and Hindi.",
+      ],
+    ],
+  },
+  hi: {
+    phone: "फ़ोन नंबर",
+    phonePlaceholder: "अपना फ़ोन नंबर दर्ज करें",
+    phoneError: "कृपया मान्य फ़ोन नंबर दर्ज करें।",
+    code: "देश कोड",
+    close: "बंद करें",
+    done: "ठीक है",
+    thanks: "धन्यवाद!",
+    faqTitle: "रेहास गेंदम से संपर्क के बारे में प्रश्न",
+    faq: [
+      [
+        "गेंदम के बारे में रेहास गेंदम से कैसे संपर्क करें?",
+        `इस पृष्ठ का फ़ॉर्म भेजें या ${EMAIL} पर ईमेल करें।`,
+      ],
+      [
+        "फ़ॉर्म में कौन-सी जानकारी चाहिए?",
+        "आपका नाम, ईमेल, देश कोड सहित फ़ोन नंबर, विषय और कम से कम 10 अक्षरों का संदेश।",
+      ],
+      [
+        "कैसे पता चलेगा कि मेरा संदेश मिल गया?",
+        "फ़ॉर्म भेजने के बाद स्क्रीन पर संदर्भ संख्या के साथ पुष्टि दिखाई देती है।",
+      ],
+      [
+        "फ़ॉर्म किन भाषाओं में उपलब्ध है?",
+        "फ़ॉर्म अंग्रेज़ी और हिंदी में उपलब्ध है।",
+      ],
+    ],
+  },
+};
+
+const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+
+/* Gaze and spiral: the ring completes as the visitor fills the form */
+function Gaze({
+  progress,
+  irisRef,
+}: {
+  progress: number;
+  irisRef: RefObject<SVGGElement | null>;
+}) {
+  return (
+    <svg className={styles.gaze} viewBox="0 0 240 240" aria-hidden="true">
+      <g className={styles.rays}>
+        {Array.from({ length: 16 }, (_, i) => (
+          <path
+            key={i}
+            transform={`rotate(${i * 22.5} 120 120)`}
+            d="M120 8c6 9 6 15 0 24-6-9-6-15 0-24Z"
+          />
+        ))}
+      </g>
+      <circle className={styles.track} cx="120" cy="120" r="80" />
+      <circle
+        className={styles.progress}
+        cx="120"
+        cy="120"
+        r="80"
+        pathLength={4}
+        strokeDasharray={`${progress} 4`}
+        transform="rotate(-90 120 120)"
+      />
+      <path d="M52 120q68-62 136 0-68 62-136 0Z" />
+      <path d="M62 98q58-42 116 0" />
+      <g ref={irisRef}>
+        <circle cx="120" cy="120" r="28" />
+        <path
+          className={styles.spiral}
+          d="M120 120a4 4 0 0 1 8 0 8 8 0 0 1-16 0 12 12 0 0 1 24 0 16 16 0 0 1-32 0 20 20 0 0 1 40 0"
+        />
+      </g>
+    </svg>
+  );
+}
+
+/* Repeating gaze motif, like the patterned backdrops of the other sections */
+function Pattern() {
+  return (
+    <svg className={styles.pattern} aria-hidden="true">
+      <defs>
+        <pattern
+          id="ct-gaze-tile"
+          width="96"
+          height="64"
+          patternUnits="userSpaceOnUse"
+        >
+          <path d="M24 32q24-20 48 0-24 20-48 0Z" />
+          <circle cx="48" cy="32" r="5" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#ct-gaze-tile)" />
+    </svg>
+  );
+}
+
+/* Joglo roof that shelters the enquiry pavilion */
+function Roof() {
+  return (
+    <svg className={styles.roof} viewBox="0 0 940 130" aria-hidden="true">
+      <path
+        className={styles.eave}
+        d="M10 104Q22 120 52 118Q260 100 350 60h240q90 40 298 58 30 2 42-14-8 26-40 24H50q-32 2-40-24Z"
+      />
+      <path className={styles.crown} d="M350 60l48-50h144l48 50Z" />
+      <path
+        className={styles.trim}
+        d="M372 10q4 10 26 0h144q22 10 26 0M350 60h240M50 128h840"
+      />
+    </svg>
+  );
+}
+
+/* Penjor: the arched festive bamboo pole */
+function Penjor() {
+  return (
+    <svg viewBox="0 0 120 220" aria-hidden="true">
+      <path className={styles.pole} d="M24 218C20 120 26 20 76 14q30-2 34 40" />
+      <g className={styles.sway}>
+        <path className={styles.trim} d="M110 54v26" />
+        <path
+          className={styles.leaf}
+          d="M110 80q-16 18 0 38 16-20 0-38ZM110 118v22"
+        />
+      </g>
+      {[52, 88, 124, 160].map((y) => (
+        <path
+          key={y}
+          className={styles.leaf}
+          d={`M23 ${y}q22-6 28 16-22 4-28-16Z`}
+        />
+      ))}
+    </svg>
+  );
+}
+
+function Lotus() {
+  return (
+    <svg className={styles.lotus} viewBox="0 0 80 56" aria-hidden="true">
+      <path d="M40 4q18 22 0 44-18-22 0-44ZM40 48C18 50 8 34 8 18q26 4 32 30ZM40 48c22 2 32-14 32-30q-26 4-32 30ZM14 52h52" />
+    </svg>
+  );
+}
+
+/* Falling melati (jasmine) */
+function Melati() {
+  return (
+    <div className={styles.shower} aria-hidden="true">
+      {Array.from({ length: 9 }, (_, i) => (
+        <svg key={i} viewBox="-12 -12 24 24">
+          {[0, 72, 144, 216, 288].map((a) => (
+            <path
+              key={a}
+              transform={`rotate(${a})`}
+              d="M0 0C-6-4-5-11 0-11S6-4 0 0Z"
+            />
+          ))}
+          <circle r="2" />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+/* Hills and water stretch to the width; the figures keep their own shape */
+function Landscape() {
+  return (
+    <div className={styles.landscape} aria-hidden="true">
+      <svg
+        className={styles.hills}
+        viewBox="0 0 1200 200"
+        preserveAspectRatio="none"
+      >
+        <path
+          className={styles.hillFar}
+          d="M0 140L260 40l220 90 200-60 190 60 150-90 180 100v60H0Z"
+        />
+        <path
+          className={styles.hillNear}
+          d="M0 150q200-50 420-6t420-4 360 0v60H0Z"
+        />
+        <path
+          className={styles.water}
+          d="M0 176q150-12 300 0t300 0 300 0 300 0v24H0Z"
+        />
+      </svg>
+      <div className={styles.figures}>
+        <Penjor />
+        <Lotus />
+        <Lotus />
+        <Lotus />
+        <Penjor />
+      </div>
+    </div>
+  );
+}
 
 export function ContactSection() {
   const { lang, t } = useLanguage();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [topicIndex, setTopicIndex] = useState(0);
-  const [message, setMessage] = useState("");
+  const c = lang === "hi" ? COPY.hi : COPY.en;
+  const empty = {
+    name: "",
+    email: "",
+    countryCode: "+91",
+    phone: "",
+    message: "",
+  };
 
+  const [form, setForm] = useState(empty);
+  const [topic, setTopic] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<{ message: string; ref: string } | null>(null);
+  const [success, setSuccess] = useState<{
+    message: string;
+    ref: string;
+  } | null>(null);
+  const irisRef = useRef<SVGGElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     setError(null);
     setSuccess(null);
   }, [lang]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (success && dialog && !dialog.open) dialog.showModal();
+  }, [success]);
+
+  const checks = {
+    name: form.name.trim().length >= 2,
+    email: isEmail(form.email),
+    phone: form.phone.replace(/\D/g, "").length >= 6,
+    message: form.message.trim().length >= 10,
+  };
+  const progress = Object.values(checks).filter(Boolean).length;
+
+  const bind = (key: keyof typeof empty) => ({
+    id: `ct-${key}`,
+    name: key,
+    value: form[key],
+    onChange: (e: { target: { value: string } }) =>
+      setForm((f) => ({ ...f, [key]: e.target.value })),
+  });
+
+  const followPointer = (e: PointerEvent<HTMLElement>) => {
+    const iris = irisRef.current;
+    const box = iris?.ownerSVGElement?.getBoundingClientRect();
+    if (
+      !iris ||
+      !box ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const dx = e.clientX - (box.left + box.width / 2);
+    const dy = e.clientY - (box.top + box.height / 2);
+    const d = Math.hypot(dx, dy) || 1;
+    const reach = Math.min(d / 20, 14);
+    iris.setAttribute(
+      "transform",
+      `translate(${(dx / d) * reach} ${(dy / d) * reach * 0.4})`,
+    );
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     setError(null);
     setSuccess(null);
 
-    if (name.trim().length < 2) {
-      setError(t.contact.errors.nameInvalid);
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError(t.contact.errors.emailInvalid);
-      return;
-    }
-    if (message.trim().length < 10) {
-      setError(t.contact.errors.messageInvalid);
+    const errors = {
+      name: t.contact.errors.nameInvalid,
+      email: t.contact.errors.emailInvalid,
+      phone: c.phoneError,
+      message: t.contact.errors.messageInvalid,
+    };
+    const invalid = (Object.keys(errors) as (keyof typeof errors)[]).find(
+      (k) => !checks[k],
+    );
+    if (invalid) {
+      setError(errors[invalid]);
+      formEl.querySelector<HTMLElement>(`#ct-${invalid}`)?.focus();
       return;
     }
 
@@ -47,10 +355,12 @@ export function ContactSection() {
         body: JSON.stringify({
           type: "contact",
           lang,
-          name: name.trim(),
-          email: email.trim(),
-          category: t.contact.topics[topicIndex] ?? t.contact.topics[0],
-          message: message.trim(),
+          name: form.name.trim(),
+          email: form.email.trim(),
+          countryCode: form.countryCode,
+          phone: form.phone.trim(),
+          category: t.contact.topics[topic] ?? t.contact.topics[0],
+          message: form.message.trim(),
         }),
       });
       const data = await res.json();
@@ -58,10 +368,11 @@ export function ContactSection() {
         setError(data.error || t.contact.errors.generic);
         return;
       }
-      setSuccess({ message: data.message || t.contact.successMessage, ref: data.referenceId });
-      setName("");
-      setEmail("");
-      setMessage("");
+      setSuccess({
+        message: data.message || t.contact.successMessage,
+        ref: data.referenceId,
+      });
+      setForm((f) => ({ ...empty, countryCode: f.countryCode }));
     } catch {
       setError(t.contact.errors.network);
     } finally {
@@ -69,162 +380,221 @@ export function ContactSection() {
     }
   };
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE}#organization`,
+        name: "Rehas Gendam",
+        url: SITE,
+        email: EMAIL,
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "enquiries",
+          email: EMAIL,
+          availableLanguage: ["en", "hi"],
+        },
+      },
+      {
+        "@type": "ContactPage",
+        "@id": `${SITE}#contact`,
+        url: `${SITE}#contact`,
+        name: t.contact.heading,
+        description: t.contact.lead,
+        inLanguage: lang,
+        about: { "@id": `${SITE}#organization` },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE}#contact-faq`,
+        inLanguage: lang,
+        mainEntity: c.faq.map(([q, a]) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
+      },
+    ],
+  };
+
   return (
-    <section id="contact" className="py-20 sm:py-24 bg-[var(--background)]">
-      <div className="site-container">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-5 space-y-6">
-            <SectionHeading
-              align="start"
-              eyebrow={t.contact.eyebrow}
-              title={t.contact.heading}
-              description={t.contact.lead}
-            />
+    <section
+      id="contact"
+      lang={lang}
+      className={styles.section}
+      onPointerMove={followPointer}
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <Pattern />
+      <Melati />
 
-            <div className="space-y-4">
-              <div className="rounded-[var(--radius-md)] bg-[var(--surface)] border border-[var(--border)] p-5 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-[var(--primary-light)] text-[var(--primary)] flex items-center justify-center shrink-0">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-sm text-[var(--primary)]">
-                    {t.contact.emailLabel}
-                  </h3>
-                  <a
-                    href="mailto:info@gendamtraditions.com"
-                    className="text-sm text-[var(--text-secondary)] hover:text-[var(--primary)] transition-colors"
-                  >
-                    info@gendamtraditions.com
-                  </a>
-                </div>
-              </div>
+      <div className={`site-container ${styles.content}`}>
+        <SectionHeading
+          align="center"
+          eyebrow={t.contact.eyebrow}
+          title={t.contact.heading}
+          description={t.contact.lead}
+        />
 
-              <div className="rounded-[var(--radius-md)] bg-[var(--surface)] border border-[var(--border)] p-5 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-[var(--primary-light)] text-[var(--primary)] flex items-center justify-center shrink-0">
-                  <Globe2 className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-sm text-[var(--primary)]">
-                    {t.contact.focusLabel}
-                  </h3>
-                  <p className="text-sm text-[var(--text-secondary)]">{t.contact.focusValue}</p>
-                </div>
-              </div>
+        <div className={styles.pavilion}>
+          <Roof />
+          <div className={styles.grid}>
+            <div className={styles.intro}>
+              <Gaze progress={progress} irisRef={irisRef} />
+              <address className={styles.info}>
+                <a href={`mailto:${EMAIL}`}>
+                  <Mail aria-hidden="true" />
+                  <span>
+                    <strong>{t.contact.emailLabel}</strong>
+                    {EMAIL}
+                  </span>
+                </a>
+                <p>
+                  <Globe2 aria-hidden="true" />
+                  <span>
+                    <strong>{t.contact.focusLabel}</strong>
+                    {t.contact.focusValue}
+                  </span>
+                </p>
+              </address>
             </div>
-          </div>
 
-          <div className="lg:col-span-7 rounded-[var(--radius-lg)] bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-md)] p-6 sm:p-9">
-            <h3 className="font-display text-2xl font-semibold text-[var(--primary)] mb-6">
-              {t.contact.formHeading}
-            </h3>
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="ct-name" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
-                    {t.contact.nameLabel}
-                  </label>
+            <form className={styles.card} onSubmit={handleSubmit} noValidate>
+              <h3>{t.contact.formHeading}</h3>
+              <div className={styles.row}>
+                <label>
+                  {t.contact.nameLabel}
                   <input
-                    id="ct-name"
-                    type="text"
+                    {...bind("name")}
+                    autoComplete="name"
                     required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
                     placeholder={t.contact.namePlaceholder}
-                    className="w-full px-4 py-2.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)]/40 text-sm focus:border-[var(--primary)] focus:bg-white"
                   />
-                </div>
-                <div>
-                  <label htmlFor="ct-email" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
-                    {t.contact.emailFieldLabel}
-                  </label>
+                </label>
+                <label>
+                  {t.contact.emailFieldLabel}
                   <input
-                    id="ct-email"
+                    {...bind("email")}
                     type="email"
+                    autoComplete="email"
                     required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
                     placeholder={t.contact.emailPlaceholder}
-                    className="w-full px-4 py-2.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)]/40 text-sm focus:border-[var(--primary)] focus:bg-white"
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label htmlFor="ct-phone">{c.phone}</label>
+                <div className={styles.phone}>
+                  <select {...bind("countryCode")} aria-label={c.code}>
+                    {CODES.map(([country, code]) => (
+                      <option key={code} value={code}>
+                        {country} {code}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    {...bind("phone")}
+                    type="tel"
+                    autoComplete="tel-national"
+                    required
+                    placeholder={c.phonePlaceholder}
                   />
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="ct-topic" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
-                  {t.contact.topicLabel}
-                </label>
-                <select
-                  id="ct-topic"
-                  value={topicIndex}
-                  onChange={(e) => setTopicIndex(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)]/40 text-sm focus:border-[var(--primary)] focus:bg-white"
-                >
-                  {t.contact.topics.map((topic, idx) => (
-                    <option key={topic} value={idx}>
-                      {topic}
-                    </option>
+              <fieldset>
+                <legend>{t.contact.topicLabel}</legend>
+                <div className={styles.chips}>
+                  {t.contact.topics.map((label, i) => (
+                    <label key={label} className={styles.chip}>
+                      <input
+                        type="radio"
+                        name="topic"
+                        checked={topic === i}
+                        onChange={() => setTopic(i)}
+                      />
+                      <span>{label}</span>
+                    </label>
                   ))}
-                </select>
-              </div>
+                </div>
+              </fieldset>
 
-              <div>
-                <label htmlFor="ct-message" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
-                  {t.contact.messageLabel}
-                </label>
+              <label>
+                {t.contact.messageLabel}
                 <textarea
-                  id="ct-message"
+                  {...bind("message")}
                   rows={5}
                   required
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
                   placeholder={t.contact.messagePlaceholder}
-                  className="w-full px-4 py-2.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)]/40 text-sm focus:border-[var(--primary)] focus:bg-white resize-y"
                 />
-              </div>
+              </label>
 
               {error && (
-                <div
-                  role="alert"
-                  className="rounded-[var(--radius-sm)] bg-[var(--danger)]/10 border border-[var(--danger)]/35 px-4 py-3 text-sm text-[var(--danger)] flex items-start gap-2"
-                >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{error}</span>
-                </div>
-              )}
-
-              {success && (
-                <div
-                  role="status"
-                  className="rounded-[var(--radius-sm)] bg-[var(--success)]/10 border border-[var(--success)]/35 px-4 py-3 text-sm text-[var(--success)] flex items-start gap-2"
-                >
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>
-                    {success.message} {t.contact.refLabel} <strong>{success.ref}</strong>
-                  </span>
-                </div>
+                <p role="alert" className={styles.error}>
+                  <AlertCircle aria-hidden="true" />
+                  {error}
+                </p>
               )}
 
               <button
                 type="submit"
+                className={styles.button}
                 disabled={submitting}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[var(--primary)] text-white font-semibold text-sm sm:text-[15px] hover:bg-[var(--primary-dark)] transition-colors disabled:opacity-70 cursor-pointer"
               >
                 {submitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    {t.contact.submittingButton}
-                  </>
+                  <Loader2 className={styles.spin} aria-hidden="true" />
                 ) : (
-                  <>
-                    <Send className="w-4 h-4 text-[var(--secondary)]" />
-                    {t.contact.submitButton}
-                  </>
+                  <Send aria-hidden="true" />
                 )}
+                {submitting
+                  ? t.contact.submittingButton
+                  : t.contact.submitButton}
               </button>
             </form>
           </div>
         </div>
       </div>
+
+      <Landscape />
+
+      {success && (
+        <dialog
+          ref={dialogRef}
+          className={styles.dialog}
+          aria-labelledby="ct-thanks"
+          onClose={() => setSuccess(null)}
+        >
+          <button
+            type="button"
+            className={styles.close}
+            aria-label={c.close}
+            onClick={() => dialogRef.current?.close()}
+          >
+            <X aria-hidden="true" />
+          </button>
+          <CheckCircle2 className={styles.tick} aria-hidden="true" />
+          <h3 id="ct-thanks">{c.thanks}</h3>
+          <p>{success.message}</p>
+          <p className={styles.ref}>
+            {t.contact.refLabel} <strong>{success.ref}</strong>
+          </p>
+          <Lotus />
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => dialogRef.current?.close()}
+          >
+            {c.done}
+          </button>
+        </dialog>
+      )}
     </section>
   );
 }

@@ -18,13 +18,13 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState("home");
 
   const navLinks = [
-    { label: t.nav.home, href: "/#home", sectionId: "home" },
-    { label: t.nav.whatIsGendam, href: "/#what-is-gendam", sectionId: "what-is-gendam" },
-    { label: t.nav.howItWorks, href: "/#how-it-works", sectionId: "how-it-works" },
-    { label: t.nav.types, href: "/#types", sectionId: "types" },
-    { label: t.nav.claims, href: "/#powers", sectionId: "powers" },
-    { label: t.nav.comparison, href: "/#comparison", sectionId: "comparison" },
-    { label: t.nav.psychology, href: "/#science", sectionId: "science" },
+    { label: t.nav.home, href: "/", sectionId: "home" },
+    { label: t.nav.whatIsGendam, href: "/what-is-gendam", sectionId: "what-is-gendam" },
+    { label: t.nav.howItWorks, href: "/how-it-works", sectionId: "how-it-works" },
+    { label: t.nav.types, href: "/types", sectionId: "types" },
+    { label: t.nav.claims, href: "/claims", sectionId: "powers" },
+    { label: t.nav.comparison, href: "/comparison", sectionId: "comparison" },
+    { label: t.nav.psychology, href: "/psychology", sectionId: "science" },
     { label: t.nav.articles, href: "/blog", sectionId: "blog" },
   ];
 
@@ -55,12 +55,10 @@ export function Navbar() {
   }, [pathname]);
 
   const isLinkActive = (item: (typeof navLinks)[number]) => {
-    if (pathname === "/" || pathname === "/en" || pathname === "/hi") {
-      return activeSection === item.sectionId;
+    if (item.href === "/") {
+      return pathname === "/" || pathname === "/en" || pathname === "/hi";
     }
-    if (item.sectionId === "blog" && pathname.startsWith("/blog")) return true;
-    if (item.sectionId === "types" && pathname.startsWith("/types")) return true;
-    return false;
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
   };
 
   const handleSelectLanguage = (next: Language) => {

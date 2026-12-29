@@ -24,6 +24,8 @@ interface MessageRow {
   reference_id: string;
   name: string;
   email: string;
+  country_code?: string;
+  phone?: string;
   topic: string;
   lang: string;
   message: string;
@@ -177,6 +179,7 @@ export default function AdminMessagesPage() {
                       <p className="font-semibold text-[#21152B]">{m.name}</p>
                       <p className="text-xs text-[#6C5F78]">
                         {m.reference_id} · {m.email}
+                        {m.phone ? ` · ${m.country_code || ""} ${m.phone}`.trim() : ""}
                       </p>
                     </td>
                     <td className="py-3.5 px-4 text-xs text-[#6C5F78]">{m.topic}</td>
@@ -223,7 +226,15 @@ export default function AdminMessagesPage() {
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
         title={`Message ${selected?.reference_id || ""}`}
-        description={selected ? `From ${selected.name} (${selected.email})` : undefined}
+        description={
+          selected
+            ? `From ${selected.name} (${selected.email}${
+                selected.phone
+                  ? ` · ${selected.country_code || ""} ${selected.phone}`.trim()
+                  : ""
+              })`
+            : undefined
+        }
         maxWidth="max-w-xl"
       >
         {selected && (

@@ -1,0 +1,335 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(3.5rem, 8vw, 7rem) 0;
+  background: radial-gradient(
+    circle at 50% 0,
+    var(--secondary-light),
+    var(--background) 60%,
+    var(--primary-light)
+  );
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+.container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Background line art */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.backdrop svg {
+  position: absolute;
+}
+.clouds {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1;
+  opacity: 0.08;
+}
+.line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.25;
+  overflow: visible;
+}
+.eye {
+  top: 5%;
+  left: 3%;
+  width: clamp(80px, 14vw, 220px);
+}
+.blink {
+  transform-origin: 100px 70px;
+  animation: blink 7s ease-in-out infinite;
+}
+.watch {
+  top: 0;
+  right: 6%;
+  width: clamp(56px, 8vw, 130px);
+}
+.swing {
+  transform-origin: 60px 0;
+  animation: swing 4s ease-in-out infinite alternate;
+}
+.chain {
+  stroke-dasharray: 3 7;
+}
+.waves {
+  left: 0;
+  bottom: 6%;
+  width: 100%;
+  height: 120px;
+}
+.waves path {
+  stroke-dasharray: 220 30;
+  animation: flow 8s linear infinite;
+}
+.lamp {
+  right: 3%;
+  bottom: 3%;
+  width: clamp(56px, 8vw, 120px);
+}
+.flame {
+  transform-origin: 60px 108px;
+  animation: flicker 1.8s ease-in-out infinite alternate;
+}
+
+/* Slider */
+.viewport {
+  margin-top: 2.5rem;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.track {
+  --gap: 1.25rem;
+  --slide: 100%;
+  --step: calc(var(--slide) + var(--gap));
+  display: flex;
+  gap: var(--gap);
+  margin: 0;
+  padding: 2rem 0 1rem;
+  list-style: none;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.next {
+  animation: next 0.6s ease forwards;
+}
+.prev {
+  animation: prev 0.6s ease forwards;
+}
+.slide {
+  display: flex;
+  flex: 0 0 var(--slide);
+  min-width: 0;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 2.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm)
+    var(--radius-sm);
+  border-bottom: 3px solid var(--secondary);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+.quoteIcon {
+  position: absolute;
+  top: -1.5rem;
+  left: 1.5rem;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--secondary-light);
+}
+.stars {
+  display: flex;
+  gap: 0.2rem;
+  color: var(--warning);
+}
+.stars svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+.card blockquote {
+  flex: 1;
+  margin: 0;
+  font: 1.08rem / 1.75 var(--font-serif);
+}
+.card figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.card figcaption strong {
+  display: block;
+  color: var(--primary-dark);
+}
+.card figcaption small {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--secondary);
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+}
+:global(:lang(hi)) .card blockquote {
+  font-family: var(--font-devanagari);
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.navButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.navButton:hover {
+  background: var(--primary);
+  color: var(--surface);
+}
+.navButton svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.dots {
+  display: flex;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dot::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--primary);
+  opacity: 0.25;
+  transition:
+    width 0.3s,
+    opacity 0.3s;
+}
+.dot[aria-current="true"]::before {
+  width: 28px;
+  opacity: 1;
+}
+.section button:focus-visible {
+  outline: 3px solid var(--info);
+  outline-offset: 2px;
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes swing {
+  from {
+    transform: rotate(12deg);
+  }
+  to {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -500;
+  }
+}
+@keyframes flicker {
+  from {
+    transform: scale(1) skewX(-3deg);
+  }
+  to {
+    transform: scale(0.93, 1.08) skewX(3deg);
+  }
+}
+
+@keyframes next {
+  to {
+    transform: translateX(calc(-2 * var(--step)));
+  }
+}
+@keyframes prev {
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 768px) {
+  .track {
+    --slide: calc((100% - var(--gap)) / 2);
+  }
+}
+@media (min-width: 1100px) {
+  .track {
+    --slide: calc((100% - 2 * var(--gap)) / 3);
+  }
+}
+@media (max-width: 767px) {
+  .eye,
+  .lamp {
+    opacity: 0.14;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section * {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Not "none": the loop advances when the animation ends. */
+  .section .next,
+  .section .prev {
+    animation-duration: 1ms !important;
+  }
+  .section .next {
+    animation-name: next !important;
+  }
+  .section .prev {
+    animation-name: prev !important;
+  }
+}

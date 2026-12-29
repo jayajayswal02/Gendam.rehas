@@ -5,10 +5,29 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import { SectionHeading } from "./SectionHeading";
+import type { FaqItem } from "@/lib/faq";
 
-export function FaqSection() {
-  const { t } = useLanguage();
+interface FaqSectionProps {
+  faqs?: FaqItem[];
+}
+
+export function FaqSection({ faqs }: FaqSectionProps) {
+  const { lang, t } = useLanguage();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  const items =
+    faqs && faqs.length > 0
+      ? faqs.map((item) => ({
+          question:
+            lang === "hi" && item.questionHi.trim()
+              ? item.questionHi
+              : item.questionEn,
+          answer:
+            lang === "hi" && item.answerHi.trim()
+              ? item.answerHi
+              : item.answerEn,
+        }))
+      : t.faq.items;
 
   return (
     <section
@@ -24,7 +43,7 @@ export function FaqSection() {
         />
 
         <div className="space-y-3.5">
-          {t.faq.items.map((faq, idx) => {
+          {items.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div

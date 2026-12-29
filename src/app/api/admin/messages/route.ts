@@ -18,9 +18,9 @@ export async function GET(req: NextRequest) {
   }
   if (search) {
     conditions.push(
-      `(lower(name) LIKE $${params.length + 1} OR lower(email) LIKE $${params.length + 2} OR lower(message) LIKE $${params.length + 3} OR lower(reference_id) LIKE $${params.length + 4})`
+      `(lower(name) LIKE $${params.length + 1} OR lower(email) LIKE $${params.length + 2} OR lower(phone) LIKE $${params.length + 3} OR lower(message) LIKE $${params.length + 4} OR lower(reference_id) LIKE $${params.length + 5})`
     );
-    params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
+    params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
   }
 
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";

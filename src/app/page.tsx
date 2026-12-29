@@ -7,7 +7,7 @@ import { PractitionerClaimsSection } from "@/components/PractitionerClaimsSectio
 import { ComparisonSection } from "@/components/ComparisonSection";
 import { SciencePsychologySection } from "@/components/SciencePsychologySection";
 import { BlogSection } from "@/components/BlogSection";
-import { FaqSection } from "@/components/FaqSection";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { ContactSection } from "@/components/ContactSection";
 import { getPublishedBlogs } from "@/lib/blog";
 
@@ -25,7 +25,7 @@ export default async function HomePage() {
       <ComparisonSection />
       <SciencePsychologySection />
       <BlogSection articles={articles} />
-      <FaqSection />
+      <TestimonialsSection />
       <ContactSection />
     </>
   );
