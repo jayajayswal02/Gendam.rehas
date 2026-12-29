@@ -333,9 +333,23 @@ export default function PublicLeadExperience() {
       ? `https://wa.me/${settings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(settings.whatsappMessage)}`
       : "";
 
+  const trackContactClick = (type: "WHATSAPP" | "EMAIL") => {
+    fetch("/api/contact-click", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type, path: window.location.pathname }),
+      keepalive: true,
+    }).catch((error) => console.error("Contact click tracking failed:", error));
+  };
+
   return (
     <>
-      {(whatsappHref || (settings?.emailEnabled && settings.email)) && (
+      {config === null && !loadError ? (
+        <nav className={styles.contactButtons} aria-label="Loading quick contact">
+          <span className={styles.contactSkeleton} aria-hidden="true" />
+          <span className={styles.contactSkeleton} aria-hidden="true" />
+        </nav>
+      ) : (whatsappHref || (settings?.emailEnabled && settings.email)) ? (
         <nav className={styles.contactButtons} aria-label="Quick contact">
           {whatsappHref && (
             <a
@@ -344,6 +358,7 @@ export default function PublicLeadExperience() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Contact us on WhatsApp"
+              onClick={() => trackContactClick("WHATSAPP")}
             >
               <MessageCircle className={styles.contactGlyph} aria-hidden="true" />
               <span className={styles.contactTooltip}>WhatsApp</span>
@@ -354,13 +369,14 @@ export default function PublicLeadExperience() {
               className={styles.contactButton}
               href={`mailto:${settings.email}`}
               aria-label={`Email ${settings.email}`}
+              onClick={() => trackContactClick("EMAIL")}
             >
               <Mail className={styles.contactGlyph} aria-hidden="true" />
               <span className={styles.contactTooltip}>Email</span>
             </a>
           )}
         </nav>
-      )}
+      ) : null}
 
       {showPopup && config && (
         <div

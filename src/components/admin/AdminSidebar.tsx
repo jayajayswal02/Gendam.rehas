@@ -22,6 +22,7 @@ import {
   Magnet,
   Mail,
   MessageSquareText,
+  MousePointerClick,
   Phone,
   SearchCheck,
   Settings,
@@ -47,6 +48,7 @@ const NAV_GROUPS = [
     items: [
       { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
       { label: "Website Analytics", href: "/admin/analytics", icon: BarChart3 },
+      { label: "Contact Clicks", href: "/admin/contact-clicks", icon: MousePointerClick },
     ],
   },
   {

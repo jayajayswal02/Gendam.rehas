@@ -68,6 +68,16 @@ async function initializeLeadSchema(pool: Pool): Promise<void> {
       popup_delay_seconds INTEGER NOT NULL DEFAULT 30 CHECK (popup_delay_seconds BETWEEN 5 AND 3600),
       updated_at TEXT NOT NULL
     )`,
+    `CREATE TABLE IF NOT EXISTS contact_clicks (
+      id SERIAL PRIMARY KEY,
+      click_type TEXT NOT NULL CHECK (click_type IN ('WHATSAPP', 'EMAIL')),
+      ip_address TEXT NOT NULL DEFAULT '',
+      browser TEXT NOT NULL DEFAULT '',
+      device_type TEXT NOT NULL DEFAULT 'unknown',
+      user_agent TEXT NOT NULL DEFAULT '',
+      path TEXT NOT NULL DEFAULT '/',
+      created_at TEXT NOT NULL
+    )`,
     "CREATE INDEX IF NOT EXISTS leads_status_created_idx ON leads (status, created_at DESC)",
     "CREATE INDEX IF NOT EXISTS leads_name_idx ON leads (lower(full_name))",
     "CREATE INDEX IF NOT EXISTS lead_notes_lead_created_idx ON lead_notes (lead_id, created_at DESC)",

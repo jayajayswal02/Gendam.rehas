@@ -18,7 +18,6 @@ import {
 } from "recharts";
 import {
   Badge,
-  Button,
   Card,
   CardContent,
   CardDescription,
@@ -27,6 +26,7 @@ import {
   Skeleton,
   TableWrapper,
 } from "@/components/admin/ui/primitives";
+import { AnalyticsRangeSelector } from "@/components/admin/AnalyticsRangeSelector";
 
 interface AnalyticsData {
   range: string;
@@ -78,19 +78,7 @@ export default function AdminAnalyticsPage() {
           </p>
         </div>
 
-        <div className="inline-flex items-center p-1 rounded-xl bg-white border border-[#E5DDEE] shadow-xs">
-          {(["daily", "weekly", "monthly"] as const).map((r) => (
-            <Button
-              key={r}
-              variant={range === r ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setRange(r)}
-              className="capitalize"
-            >
-              {r}
-            </Button>
-          ))}
-        </div>
+        <AnalyticsRangeSelector value={range} onChange={setRange} />
       </div>
 
       {loading || !data ? (

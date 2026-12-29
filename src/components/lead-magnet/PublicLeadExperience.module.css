@@ -23,6 +23,32 @@
   transition: transform 180ms ease, background-color 180ms ease;
 }
 
+.contactSkeleton {
+  display: block;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary) 35%, var(--surface)),
+    color-mix(in srgb, var(--secondary) 28%, var(--surface)),
+    color-mix(in srgb, var(--primary) 35%, var(--surface))
+  );
+  background-size: 220% 100%;
+  box-shadow: var(--shadow-md);
+  animation: contact-skeleton 1.35s ease-in-out infinite;
+}
+
+@keyframes contact-skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
 .contactButton:hover {
   transform: translateY(-2px);
   background: var(--primary-dark);
@@ -349,6 +375,11 @@
     height: 2.85rem;
   }
 
+  .contactSkeleton {
+    width: 2.85rem;
+    height: 2.85rem;
+  }
+
   .popupBackdrop {
     align-items: flex-end;
     padding: 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
@@ -387,8 +418,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .contactButton,
-  .contactTooltip {
+  .contactTooltip,
+  .contactSkeleton {
     transition: none;
+  }
+
+  .contactSkeleton {
+    animation: none;
   }
 
   .popup,
