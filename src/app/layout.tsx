@@ -25,6 +25,9 @@ const configuredSiteUrl =
 
 export const metadata: Metadata = {
   ...(configuredSiteUrl ? { metadataBase: new URL(configuredSiteUrl) } : {}),
+  verification: {
+    google: "uYJ1oovO6crLF5RSrHE6fgIOcd48-doCUZQlPBhUhLQ",
+  },
   title: {
     default: "Rehas Gendam — Discover the Mysteries of Ilmu Gendam",
     template: "%s | Rehas Gendam — Ilmu Gendam",
